@@ -12,6 +12,7 @@ enum NavState {
 	ENTERING_STAGE,      # Transição e aproximação de câmera ao interior do estágio
 	STAGE_NAVIGATION,    # Nível B: Navegação interna das localidades do Stage 01
 	STAGE2_NAVIGATION,   # Nível B: Navegação interna das localidades do Stage 02
+	STAGE3_NAVIGATION,   # Nível B: Navegação interna das localidades do Stage 03
 	CAMERA_TRAVEL,       # Deslocamento suave entre localidades (com retarget)
 	STARTING_MISSION,    # Disparo e transição de cena
 	RETURNING            # Retorno cinematográfico do estágio para a visão geral
@@ -100,6 +101,30 @@ const STAGE_CONFIGS: Array[Dictionary] = [
 		"scene": "res://scenes/levels/map_5.tscn",
 		"loading_scene": "",
 		"subtitle": "Estágio 02 · HAPPEN"
+	},
+	{
+		"id": "03",
+		"map_num": 9,
+		"is_future": false,
+		"title": "VILA PRUDENTE",
+		"tag": "ESTÁGIO 03",
+		"pos_ratio": Vector2(0.7500, 0.3400), # (1440, 367)
+		"scene": "res://scenes/levels/map_9.tscn",
+		"loading_scene": "",
+		"subtitle": "Estágio 03 · Estação Vila Prudente"
+	}
+]
+
+const STAGE3_MAP_CONFIGS: Array[Dictionary] = [
+	{
+		"id": "3-1",
+		"map_num": 9,
+		"title": "A ENTRADA",
+		"tag": "3-1 · A ENTRADA",
+		"pos_ratio": Vector2(0.7500, 0.3400), # (1440, 367)
+		"scene": "res://scenes/levels/map_9.tscn",
+		"subtitle": "Estação Vila Prudente · Átrio e acesso público",
+		"objective": "Conferir a estação com Alessandro e avançar até a escadaria do mezanino."
 	}
 ]
 
@@ -207,6 +232,13 @@ const MISSION_NARRATIVES: Dictionary = {
 		"synopsis": "A rota comercial que leva à estação do metrô. Sob controle de sindicatos rivais e barricadas pesadas.",
 		"objective": "Em desenvolvimento — Desbloqueado para debug.",
 		"locality": "HAPPEN"
+	},
+	"03": {
+		"badge": "ESTÁGIO 03",
+		"narrative_title": "ESTAÇÃO VILA PRUDENTE",
+		"synopsis": "Depois da HAPPEN, o grupo retorna ao metrô para investigar o último lugar onde Alessandro viu Fernando.",
+		"objective": "Explorar a entrada da Estação Vila Prudente e seguir para o mezanino.",
+		"locality": "METRÔ VILA PRUDENTE"
 	}
 }
 
@@ -250,12 +282,15 @@ var _sfx_cancel: AudioStream
 
 var _hotspot_nodes: Array[Control] = []
 var _stage2_hotspot_nodes: Array[Control] = []
+var _stage3_hotspot_nodes: Array[Control] = []
 var _selected_stage2_index: int = 0
+var _selected_stage3_index: int = 0
 var _camera_tween: Tween = null
 var _arrow_tween: Tween = null
 var _arrow_bob_tween: Tween = null
 var _arrow_blink_tween: Tween = null
 var _debug_stage2_force_unlocked: bool = false
+var _debug_stage3_force_unlocked: bool = false
 
 
 func _ready() -> void:
@@ -270,6 +305,7 @@ func _ready() -> void:
 	_load_background_image()
 	_build_stage_hotspots()
 	_build_stage2_hotspots()
+	_build_stage3_hotspots()
 	_setup_top_and_footer_buttons()
 	_setup_route_renderer()
 
@@ -386,6 +422,31 @@ func _build_stage2_hotspots() -> void:
 			point_instance.connect("stage_clicked", Callable(self, "_on_stage2_hotspot_clicked"))
 
 
+func _build_stage3_hotspots() -> void:
+	if hotspots_container == null:
+		return
+
+	_stage3_hotspot_nodes.clear()
+	for i in range(STAGE3_MAP_CONFIGS.size()):
+		var cfg := STAGE3_MAP_CONFIGS[i]
+		var point_instance: Control = MapStagePointScene.instantiate()
+		point_instance.name = "StagePoint_%s" % str(cfg["id"]).replace("-", "_")
+		point_instance.visible = false
+		hotspots_container.add_child(point_instance)
+		_stage3_hotspot_nodes.append(point_instance)
+		point_instance.setup(
+			i,
+			str(cfg["id"]),
+			str(cfg["title"]),
+			str(cfg.get("tag", cfg["title"])),
+			is_stage3_map_unlocked(i),
+			false,
+			false
+		)
+		if point_instance.has_signal("stage_clicked"):
+			point_instance.connect("stage_clicked", Callable(self, "_on_stage3_hotspot_clicked"))
+
+
 func _update_hotspot_positions() -> void:
 	if hotspots_container == null:
 		return
@@ -415,10 +476,25 @@ func _update_hotspot_positions() -> void:
 			half_size = Vector2(55, 55)
 		node.position = Vector2(ratio.x * c_size.x - half_size.x, ratio.y * c_size.y - half_size.y)
 
+	for i in range(_stage3_hotspot_nodes.size()):
+		var node := _stage3_hotspot_nodes[i]
+		if node == null or not is_instance_valid(node):
+			continue
+		var cfg := STAGE3_MAP_CONFIGS[i]
+		var ratio: Vector2 = cfg["pos_ratio"]
+		var half_size: Vector2 = node.size * 0.5
+		if half_size == Vector2.ZERO:
+			half_size = Vector2(55, 55)
+		node.position = Vector2(ratio.x * c_size.x - half_size.x, ratio.y * c_size.y - half_size.y)
+
 	if route_renderer != null:
 		route_renderer.queue_redraw()
 
-	var arrow_index: int = _selected_stage2_index if _nav_state == NavState.STAGE2_NAVIGATION else _selected_index
+	var arrow_index: int = _selected_index
+	if _nav_state == NavState.STAGE2_NAVIGATION:
+		arrow_index = _selected_stage2_index
+	elif _nav_state == NavState.STAGE3_NAVIGATION:
+		arrow_index = _selected_stage3_index
 	_position_arrow(arrow_index, false)
 
 
@@ -559,7 +635,11 @@ func _pan_camera_to(target_pos: Vector2, target_zoom: float, duration: float = 0
 func _position_arrow(index: int, animate: bool = true) -> void:
 	if moving_arrow == null:
 		return
-	var arrow_nodes: Array[Control] = _stage2_hotspot_nodes if _nav_state == NavState.STAGE2_NAVIGATION else _hotspot_nodes
+	var arrow_nodes: Array[Control] = _hotspot_nodes
+	if _nav_state == NavState.STAGE2_NAVIGATION:
+		arrow_nodes = _stage2_hotspot_nodes
+	elif _nav_state == NavState.STAGE3_NAVIGATION:
+		arrow_nodes = _stage3_hotspot_nodes
 	if index < 0 or index >= arrow_nodes.size():
 		return
 
@@ -634,6 +714,20 @@ func is_stage_unlocked(index: int) -> bool:
 			return session.is_stage_2_unlocked()
 		return false
 
+	# Estágio 03 (índice 6):
+	# No deploy (release), estritamente bloqueado.
+	# Para teste local e no Godot (build de debug), liberado no continue ou via debug.
+	if index == 6:
+		if not OS.is_debug_build():
+			return false
+		if _debug_stage3_force_unlocked:
+			return true
+		if _entry_context == "continue":
+			return true
+		if session != null and session.has_method("is_stage_3_unlocked"):
+			return session.is_stage_3_unlocked()
+		return false
+
 	# No fluxo CONTINUAR, liberar todos os pontos existentes no mapa para debug.
 	# Esta exceção é apenas visual/de navegação: não grava progresso nem conclusão.
 	if _entry_context == "continue":
@@ -681,6 +775,23 @@ func is_stage2_map_playable(index: int) -> bool:
 
 func is_stage2_navigation_active() -> bool:
 	return _nav_state == NavState.STAGE2_NAVIGATION
+
+
+func is_stage3_map_unlocked(index: int) -> bool:
+	if index < 0 or index >= STAGE3_MAP_CONFIGS.size():
+		return false
+	return is_stage_unlocked(6)
+
+
+func is_stage3_map_playable(index: int) -> bool:
+	if not is_stage3_map_unlocked(index):
+		return false
+	var scene_path: String = str(STAGE3_MAP_CONFIGS[index].get("scene", ""))
+	return not scene_path.is_empty() and ResourceLoader.exists(scene_path)
+
+
+func is_stage3_navigation_active() -> bool:
+	return _nav_state == NavState.STAGE3_NAVIGATION
 
 
 func is_stage_completed(index: int) -> bool:
@@ -738,6 +849,13 @@ func _on_hotspot_clicked(index: int) -> void:
 				_play_sfx(_sfx_cancel)
 				_select_stage(5, false, true)
 			return
+		elif index == 6:
+			if is_stage_unlocked(6):
+				_enter_stage_03(0)
+			else:
+				_play_sfx(_sfx_cancel)
+				_select_stage(6, false, true)
+			return
 
 	if index == _selected_index:
 		if is_stage_unlocked(index):
@@ -780,6 +898,8 @@ func _select_stage(index: int, play_sound: bool = true, animate_camera: bool = t
 			eyebrow_label.text = "ESTÁGIO 01 — A VILA"
 		elif _nav_state == NavState.STAGE2_NAVIGATION:
 			eyebrow_label.text = "ESTÁGIO 02 — HAPPEN"
+		elif _nav_state == NavState.STAGE3_NAVIGATION:
+			eyebrow_label.text = "ESTÁGIO 03 — ESTAÇÃO VILA PRUDENTE"
 		else:
 			eyebrow_label.text = "CAMPANHA SAKAS"
 		var difficulty_label: String = _get_campaign_difficulty_label()
@@ -859,12 +979,13 @@ func _get_campaign_difficulty_label() -> String:
 func _update_hotspots_visibility() -> void:
 	var in_stage_01 := (_nav_state == NavState.STAGE_NAVIGATION)
 	var in_stage_02 := (_nav_state == NavState.STAGE2_NAVIGATION)
+	var in_stage_03 := (_nav_state == NavState.STAGE3_NAVIGATION)
 
 	for i in range(_hotspot_nodes.size()):
 		var node := _hotspot_nodes[i]
 		if node == null or not is_instance_valid(node):
 			continue
-		if in_stage_02:
+		if in_stage_02 or in_stage_03:
 			node.visible = false
 			continue
 
@@ -901,6 +1022,13 @@ func _update_hotspots_visibility() -> void:
 			node.setup(5, "02", str(cfg["title"]), tag_text, is_unlocked, is_done, false)
 			node.set_selected(i == _selected_index)
 
+		elif i == 6:
+			# Estágio 03: visível no Overview; bloqueado no deploy e liberado no continue local/debug.
+			node.visible = true
+			var tag3_text: String = str(cfg.get("tag", "ESTÁGIO 03"))
+			node.setup(6, "03", str(cfg["title"]), tag3_text, is_unlocked, is_done, false)
+			node.set_selected(i == _selected_index)
+
 	for i in range(_stage2_hotspot_nodes.size()):
 		var node := _stage2_hotspot_nodes[i]
 		if node == null or not is_instance_valid(node):
@@ -917,6 +1045,23 @@ func _update_hotspots_visibility() -> void:
 			false
 		)
 		node.set_selected(in_stage_02 and i == _selected_stage2_index)
+
+	for i in range(_stage3_hotspot_nodes.size()):
+		var node := _stage3_hotspot_nodes[i]
+		if node == null or not is_instance_valid(node):
+			continue
+		var cfg := STAGE3_MAP_CONFIGS[i]
+		node.visible = in_stage_03
+		node.setup(
+			i,
+			str(cfg["id"]),
+			str(cfg["title"]),
+			str(cfg.get("tag", cfg["title"])),
+			is_stage3_map_unlocked(i),
+			false,
+			false
+		)
+		node.set_selected(in_stage_03 and i == _selected_stage3_index)
 
 	if route_renderer != null:
 		route_renderer.queue_redraw()
@@ -947,6 +1092,14 @@ func _update_footer_status(unlocked: bool, done: bool, bonus: bool, title: Strin
 				btn_play_stage.set("button_text", "INICIAR HISTÓRIA")
 		elif _selected_index == 5 and _nav_state == NavState.OVERVIEW:
 			map_status_label.text = "HAPPEN · DISPONÍVEL · 4 MAPAS"
+			map_status_label.modulate = Color(0.0, 0.94, 1.0, 1.0)
+			if status_dot != null:
+				status_dot.color = Color(0.0, 0.94, 1.0, 1.0)
+			if btn_play_stage != null:
+				btn_play_stage.set("disabled", false)
+				btn_play_stage.set("button_text", "VER MAPAS")
+		elif _selected_index == 6 and _nav_state == NavState.OVERVIEW:
+			map_status_label.text = "VILA PRUDENTE · DISPONÍVEL · 1 MAPA"
 			map_status_label.modulate = Color(0.0, 0.94, 1.0, 1.0)
 			if status_dot != null:
 				status_dot.color = Color(0.0, 0.94, 1.0, 1.0)
@@ -1071,6 +1224,85 @@ func _on_stage2_hotspot_clicked(index: int) -> void:
 		_select_stage2_map(index, true, true)
 
 
+func _enter_stage_03(target_map_idx: int = 0) -> void:
+	if not is_stage_unlocked(6):
+		_play_sfx(_sfx_cancel)
+		return
+	_nav_state = NavState.STAGE3_NAVIGATION
+	_selected_index = 6
+	_select_stage3_map(clampi(target_map_idx, 0, STAGE3_MAP_CONFIGS.size() - 1), true, true)
+
+
+func _select_stage3_map(index: int, play_sound: bool = true, animate_camera: bool = true) -> void:
+	if index < 0 or index >= STAGE3_MAP_CONFIGS.size() or not is_stage_unlocked(6):
+		return
+
+	_nav_state = NavState.STAGE3_NAVIGATION
+	_selected_index = 6
+	_selected_stage3_index = index
+	var cfg: Dictionary = STAGE3_MAP_CONFIGS[index]
+	var playable: bool = is_stage3_map_playable(index)
+	var world_pt: Vector2 = Vector2(cfg["pos_ratio"].x * MAP_WIDTH, cfg["pos_ratio"].y * MAP_HEIGHT)
+	var camera_target := _calculate_camera_position(world_pt, STAGE_ZOOM)
+	_pan_camera_to(camera_target, STAGE_ZOOM, 0.42, animate_camera)
+	_update_hotspots_visibility()
+
+	if eyebrow_label != null:
+		eyebrow_label.text = "ESTÁGIO 03 — ESTAÇÃO VILA PRUDENTE"
+	if narrative_badge != null:
+		narrative_badge.text = "MISSÃO " + str(cfg["id"])
+	if narrative_title != null:
+		narrative_title.text = str(cfg["title"])
+	if narrative_synopsis != null:
+		narrative_synopsis.text = str(cfg.get("subtitle", ""))
+	if narrative_objective != null:
+		narrative_objective.text = "OBJETIVO: " + str(cfg.get("objective", "Avançar para o próximo setor."))
+	if narrative_state_badge != null:
+		if not is_stage3_map_unlocked(index):
+			narrative_state_badge.text = "BLOQUEADO"
+			narrative_state_badge.modulate = Color(1.0, 0.35, 0.35, 1.0)
+		elif not playable:
+			narrative_state_badge.text = "EM DESENVOLVIMENTO"
+			narrative_state_badge.modulate = Color(1.0, 0.65, 0.25, 1.0)
+		else:
+			narrative_state_badge.text = "DISPONÍVEL"
+			narrative_state_badge.modulate = Color(0.0, 0.94, 1.0, 1.0)
+
+	if stage_number_label != null:
+		stage_number_label.text = str(cfg["id"])
+	if stage_title_label != null:
+		stage_title_label.text = str(cfg["title"])
+	if stage_subtitle_label != null:
+		stage_subtitle_label.text = str(cfg.get("subtitle", ""))
+
+	if map_status_label != null:
+		map_status_label.text = "%s · %s" % [str(cfg["id"]), "DISPONÍVEL" if playable else "EM DESENVOLVIMENTO"]
+		map_status_label.modulate = Color(0.0, 0.94, 1.0, 1.0) if playable else Color(1.0, 0.65, 0.25, 1.0)
+	if status_dot != null:
+		status_dot.color = Color(0.0, 0.94, 1.0, 1.0) if playable else Color(1.0, 0.65, 0.25, 1.0)
+	if btn_play_stage != null:
+		btn_play_stage.set("disabled", not playable)
+		btn_play_stage.set("button_text", "JOGAR FASE" if playable else "EM DESENVOLVIMENTO")
+
+	_position_arrow(index, animate_camera)
+	if play_sound:
+		_play_sfx(_sfx_move if playable else _sfx_cancel)
+
+
+func _on_stage3_hotspot_clicked(index: int) -> void:
+	if _nav_state != NavState.STAGE3_NAVIGATION or _is_transitioning or _is_in_settings:
+		return
+	if index < 0 or index >= STAGE3_MAP_CONFIGS.size():
+		return
+	if index == _selected_stage3_index:
+		if is_stage3_map_playable(index):
+			_on_play_stage_pressed()
+		else:
+			_play_sfx(_sfx_cancel)
+	else:
+		_select_stage3_map(index, true, true)
+
+
 func _return_to_overview() -> void:
 	_nav_state = NavState.OVERVIEW
 	_play_sfx(_sfx_cancel)
@@ -1098,17 +1330,29 @@ func _on_play_stage_pressed() -> void:
 	if _nav_state == NavState.OVERVIEW and _selected_index == 5:
 		_enter_stage_02(0)
 		return
+	if _nav_state == NavState.OVERVIEW and _selected_index == 6:
+		_enter_stage_03(0)
+		return
 
 	var is_stage2_map: bool = _nav_state == NavState.STAGE2_NAVIGATION
+	var is_stage3_map: bool = _nav_state == NavState.STAGE3_NAVIGATION
 	if is_stage2_map and not is_stage2_map_playable(_selected_stage2_index):
 		_play_sfx(_sfx_cancel)
 		_select_stage2_map(_selected_stage2_index, false, false)
 		return
-	if not is_stage2_map and not is_stage_unlocked(_selected_index):
+	if is_stage3_map and not is_stage3_map_playable(_selected_stage3_index):
+		_play_sfx(_sfx_cancel)
+		_select_stage3_map(_selected_stage3_index, false, false)
+		return
+	if not is_stage2_map and not is_stage3_map and not is_stage_unlocked(_selected_index):
 		_play_sfx(_sfx_cancel)
 		return
 
-	var cfg: Dictionary = STAGE2_MAP_CONFIGS[_selected_stage2_index] if is_stage2_map else STAGE_CONFIGS[_selected_index]
+	var cfg: Dictionary = STAGE_CONFIGS[_selected_index]
+	if is_stage2_map:
+		cfg = STAGE2_MAP_CONFIGS[_selected_stage2_index]
+	elif is_stage3_map:
+		cfg = STAGE3_MAP_CONFIGS[_selected_stage3_index]
 	var target_scene: String = str(cfg.get("scene", ""))
 
 	if target_scene.is_empty():
@@ -1119,9 +1363,10 @@ func _on_play_stage_pressed() -> void:
 		return
 
 	# --- Fluxo de REPLAY / SELEÇÃO DE PERSONAGEM NO CONTINUE ---
-	# Permite escolher personagem em fases concluídas ou no Estágio 2 quando acessado via continue
+	# Permite escolher personagem em fases concluídas ou nos Estágios 2 e 3 quando acessados via continue
 	var is_stage2_continue_selection: bool = is_stage2_map and _entry_context == "continue"
-	var is_replay: bool = (not is_stage2_map and is_stage_completed(_selected_index)) or is_stage2_continue_selection
+	var is_stage3_continue_selection: bool = is_stage3_map and _entry_context == "continue"
+	var is_replay: bool = (not is_stage2_map and not is_stage3_map and is_stage_completed(_selected_index)) or is_stage2_continue_selection or is_stage3_continue_selection
 	if is_replay and _entry_context != "replay":
 		_is_transitioning = true
 		_play_sfx(_sfx_confirm)
@@ -1133,6 +1378,9 @@ func _on_play_stage_pressed() -> void:
 			session.set_meta("map_entry_context", "replay")
 			if is_stage2_map:
 				session.set_meta("selected_stage2_map_index", _selected_stage2_index)
+			if is_stage3_map:
+				session.set_meta("selected_stage3_map_index", _selected_stage3_index)
+				session.set("has_seen_phase3_1_intro", false)
 			if session.has_method("clear_player_progression"):
 				session.clear_player_progression()
 
@@ -1151,6 +1399,9 @@ func _on_play_stage_pressed() -> void:
 		session.set_meta("selected_stage_index", _selected_index)
 		if is_stage2_map:
 			session.set_meta("selected_stage2_map_index", _selected_stage2_index)
+		if is_stage3_map:
+			session.set_meta("selected_stage3_map_index", _selected_stage3_index)
+			session.set("has_seen_phase3_1_intro", false)
 		if not ("selected_character_id" in session) or str(session.selected_character_id).is_empty():
 			session.selected_character_id = "guilherme"
 		if not ("difficulty_id" in session) or str(session.difficulty_id).is_empty():
@@ -1162,6 +1413,8 @@ func _on_play_stage_pressed() -> void:
 	var pack_mgr = get_node_or_null("/root/PackManager")
 	if pack_mgr != null and pack_mgr.has_method("ensure_pack_loaded_async"):
 		var stage_pack: String = "stage2" if is_stage2_map else "stage1"
+		if is_stage3_map:
+			stage_pack = "stage2"
 		if not pack_mgr.is_pack_mounted(stage_pack) or not pack_mgr.is_pack_mounted("audio_bgm"):
 			if map_status_label != null:
 				map_status_label.text = "CARREGANDO RECURSOS DA FASE..."
@@ -1303,7 +1556,7 @@ func _on_back_pressed() -> void:
 		return
 
 	# No Nível B, retorna ao Nível A (Overview) via zoom out
-	if _nav_state == NavState.STAGE_NAVIGATION or _nav_state == NavState.STAGE2_NAVIGATION:
+	if _nav_state == NavState.STAGE_NAVIGATION or _nav_state == NavState.STAGE2_NAVIGATION or _nav_state == NavState.STAGE3_NAVIGATION:
 		_return_to_overview()
 	else:
 		# No Nível A, retorna ao menu principal
@@ -1342,12 +1595,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F9 or event.keycode == KEY_F10):
 		_safe_handle_input()
 		_debug_stage2_force_unlocked = not _debug_stage2_force_unlocked
+		_debug_stage3_force_unlocked = _debug_stage2_force_unlocked
 		var session := _get_game_session()
 		if session != null and session.has_method("unlock_stage_2"):
 			session.unlock_stage_2()
+		if session != null and session.has_method("unlock_stage_3"):
+			session.unlock_stage_3()
 		_update_hotspots_visibility()
 		if _nav_state == NavState.STAGE2_NAVIGATION:
 			_select_stage2_map(_selected_stage2_index, false, false)
+		elif _nav_state == NavState.STAGE3_NAVIGATION:
+			_select_stage3_map(_selected_stage3_index, false, false)
 		else:
 			_select_stage(_selected_index, false, false)
 		if route_renderer != null:
@@ -1367,6 +1625,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_on_play_stage_pressed()
 			elif _selected_index == 5 and is_stage_unlocked(5):
 				_enter_stage_02(0)
+			elif _selected_index == 6 and is_stage_unlocked(6):
+				_enter_stage_03(0)
 			else:
 				_play_sfx(_sfx_cancel)
 		else:
@@ -1375,6 +1635,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_safe_handle_input()
 		if _nav_state == NavState.STAGE2_NAVIGATION:
 			if is_stage2_map_playable(_selected_stage2_index):
+				_on_play_stage_pressed()
+		elif _nav_state == NavState.STAGE3_NAVIGATION:
+			if is_stage3_map_playable(_selected_stage3_index):
 				_on_play_stage_pressed()
 		elif is_stage_unlocked(_selected_index):
 			_on_play_stage_pressed()
@@ -1385,14 +1648,18 @@ func _navigate_stages(delta: int) -> void:
 		var next_stage2_idx := clampi(_selected_stage2_index + delta, 0, STAGE2_MAP_CONFIGS.size() - 1)
 		if next_stage2_idx != _selected_stage2_index:
 			_select_stage2_map(next_stage2_idx, true, true)
+	elif _nav_state == NavState.STAGE3_NAVIGATION:
+		var next_stage3_idx := clampi(_selected_stage3_index + delta, 0, STAGE3_MAP_CONFIGS.size() - 1)
+		if next_stage3_idx != _selected_stage3_index:
+			_select_stage3_map(next_stage3_idx, true, true)
 	elif _nav_state == NavState.STAGE_NAVIGATION:
 		# Navegação interna sequencial do Stage 01 (1-1 <-> 1-2 <-> 1-3 <-> 1-4)
 		var next_idx := clampi(_selected_index + delta, 0, 3)
 		if next_idx != _selected_index:
 			_select_stage(next_idx, true, true)
 	else:
-		# Navegação geral no Overview: Estágio 01 (0), Bônus (4), Estágio 02 (5)
-		var overview_indices: Array[int] = [0, 4, 5]
+		# Navegação geral no Overview: Estágio 01 (0), Bônus (4), Estágio 02 (5), Estágio 03 (6)
+		var overview_indices: Array[int] = [0, 4, 5, 6]
 		var cur_pos := overview_indices.find(_selected_index)
 		if cur_pos == -1:
 			cur_pos = 0

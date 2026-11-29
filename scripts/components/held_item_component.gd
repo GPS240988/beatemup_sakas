@@ -110,7 +110,7 @@ func set_character_id(value: StringName) -> void:
 	_sync_hand_overlay()
 
 ## API preferencial: cada item fornece seu próprio HeldItemProfile.
-func equip_profile(profile: HeldItemProfile) -> bool:
+func equip_profile(profile: HeldItemProfile, initial_durability: int = -1) -> bool:
 	if profile == null or not profile.is_valid() or _item_sprite == null:
 		return false
 	if active_profile != null:
@@ -138,7 +138,7 @@ func equip_profile(profile: HeldItemProfile) -> bool:
 	if _combat_component == null:
 		_combat_component = HeldItemCombatComponent.attach_to_player(get_parent().get_parent())
 	if _combat_component != null:
-		_combat_component.set_profile(profile)
+		_combat_component.set_profile(profile, initial_durability)
 	_sync_hand_overlay()
 	set_process(true)
 	return true
@@ -298,6 +298,7 @@ func drop_item(impulse_dir: Vector2 = Vector2.ZERO) -> bool:
 		return false
 	var profile: HeldItemProfile = active_profile
 	var current_id: StringName = equipped_item_id
+	var remaining_durability: int = _combat_component.current_durability if _combat_component != null else -1
 	unequip_item(current_id)
 	if profile.ground_pickup_scene != null and _owner_player != null and is_instance_valid(_owner_player):
 		var pickup := profile.ground_pickup_scene.instantiate() as Node2D
@@ -306,6 +307,8 @@ func drop_item(impulse_dir: Vector2 = Vector2.ZERO) -> bool:
 			if impulse_dir != Vector2.ZERO:
 				spawn_pos += impulse_dir * 24.0
 			pickup.global_position = spawn_pos
+			if remaining_durability > 0 and "remaining_durability" in pickup:
+				pickup.set("remaining_durability", remaining_durability)
 			var target_parent: Node = _owner_player.get_parent()
 			if target_parent != null:
 				target_parent.add_child(pickup)

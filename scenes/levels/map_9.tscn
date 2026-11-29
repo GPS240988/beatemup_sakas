@@ -1,0 +1,172 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/map_9.gd" id="1_map9_script"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/maps/fase3/Fase3-1.webp" id="2_map9_bg"]
+[ext_resource type="PackedScene" path="res://scenes/actors/player/player.tscn" id="3_player_scene"]
+[ext_resource type="Script" path="res://scripts/combat/combat_director.gd" id="4_combat_director"]
+[ext_resource type="PackedScene" path="res://scenes/ui/siga_indicator.tscn" id="5_siga_scene"]
+[ext_resource type="PackedScene" path="res://scenes/ui/prototype_hud.tscn" id="6_hud_scene"]
+[ext_resource type="NavigationPolygon" path="res://scenes/levels/map_9_navpoly.tres" id="7_navpoly"]
+[ext_resource type="Script" path="res://scripts/spawning/spawn_director.gd" id="8_spawn_director"]
+[ext_resource type="Script" path="res://scripts/spawning/spawn_point.gd" id="9_spawn_point"]
+[ext_resource type="Script" path="res://scripts/components/y_depth_scaler_2d.gd" id="10_y_depth_scaler"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/preacher_enemy.tscn" id="12_preacher_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup_metro_umbrella.tscn" id="13_umbrella_pickup"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup_metro_fire_extinguisher.tscn" id="14_extinguisher_pickup"]
+[ext_resource type="PackedScene" path="res://scenes/props/metro_trash_bin.tscn" id="15_trash_bin"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal_boundary"]
+size = Vector2(2048, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vertical_boundary"]
+size = Vector2(36, 268)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
+size = Vector2(88, 196)
+
+[node name="Map9" type="Node2D"]
+script = ExtResource("1_map9_script")
+stage_number = 3
+section_number = 1
+map_name = "Estágio 03 - A Entrada"
+map_index = 9
+map_group = "fase3"
+next_map_scene_path = ""
+victory_scene_path = "res://scenes/ui/map_menu.tscn"
+camera_min_x = 640.0
+camera_max_x = 1408.0
+camera_fixed_y = 352.0
+camera_follow_speed = 12.0
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(640, 352)
+position_smoothing_enabled = true
+position_smoothing_speed = 12.0
+
+[node name="Background" type="Node2D" parent="."]
+z_index = -10
+
+[node name="Far" type="Sprite2D" parent="Background"]
+texture = ExtResource("2_map9_bg")
+centered = false
+texture_filter = 1
+
+[node name="Mid" type="Node2D" parent="Background"]
+
+[node name="BackProps" type="Node2D" parent="Background"]
+
+[node name="NavigationRegion2D" type="NavigationRegion2D" parent="."]
+navigation_polygon = ExtResource("7_navpoly")
+
+[node name="StaticWorld" type="Node2D" parent="."]
+
+[node name="WorldBoundaries" type="StaticBody2D" parent="StaticWorld"]
+collision_layer = 2
+
+[node name="TopWall" type="CollisionShape2D" parent="StaticWorld/WorldBoundaries"]
+position = Vector2(1024, 474)
+shape = SubResource("RectangleShape2D_horizontal_boundary")
+
+[node name="BottomWall" type="CollisionShape2D" parent="StaticWorld/WorldBoundaries"]
+position = Vector2(1024, 706)
+shape = SubResource("RectangleShape2D_horizontal_boundary")
+
+[node name="LeftWall" type="CollisionShape2D" parent="StaticWorld/WorldBoundaries"]
+position = Vector2(18, 590)
+shape = SubResource("RectangleShape2D_vertical_boundary")
+
+[node name="RightWall" type="CollisionShape2D" parent="StaticWorld/WorldBoundaries"]
+position = Vector2(2030, 590)
+shape = SubResource("RectangleShape2D_vertical_boundary")
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Props" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="StaticProps" type="Node2D" parent="World/Props"]
+y_sort_enabled = true
+
+[node name="MetroFireExtinguisherPickup" parent="World/Props/StaticProps" instance=ExtResource("14_extinguisher_pickup")]
+position = Vector2(275, 506)
+
+[node name="MetroUmbrellaPickup" parent="World/Props/StaticProps" instance=ExtResource("13_umbrella_pickup")]
+position = Vector2(580, 514)
+
+[node name="Destructibles" type="Node2D" parent="World/Props"]
+y_sort_enabled = true
+
+[node name="MetroTrashBin" parent="World/Props/Destructibles" instance=ExtResource("15_trash_bin")]
+position = Vector2(380, 498)
+
+[node name="Actors" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="Player" parent="World/Actors" instance=ExtResource("3_player_scene")]
+position = Vector2(260, 610)
+
+[node name="Enemies" type="Node2D" parent="World/Actors"]
+y_sort_enabled = true
+
+[node name="PreacherEnemy_01" parent="World/Actors/Enemies" instance=ExtResource("12_preacher_enemy")]
+position = Vector2(980, 560)
+combat_style = "orator"
+
+[node name="PreacherEnemy_02" parent="World/Actors/Enemies" instance=ExtResource("12_preacher_enemy")]
+position = Vector2(1320, 630)
+combat_style = "brawler"
+
+[node name="PreacherEnemy_03" parent="World/Actors/Enemies" instance=ExtResource("12_preacher_enemy")]
+position = Vector2(1640, 550)
+combat_style = "guardian"
+
+[node name="NPCs" type="Node2D" parent="World/Actors"]
+y_sort_enabled = true
+
+[node name="Foreground" type="Node2D" parent="."]
+z_index = 10
+
+[node name="YDepthScaler" type="Node" parent="."]
+script = ExtResource("10_y_depth_scaler")
+far_lane_y = 492.0
+near_lane_y = 688.0
+far_scale = 0.84
+near_scale = 1.0
+smoothing_speed = 12.0
+
+[node name="SpawnPoints" type="Node2D" parent="."]
+
+[node name="SpawnPoint_Left" type="Marker2D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector2(180, 600)
+script = ExtResource("9_spawn_point")
+point_id = "spawn_left_stage3"
+
+[node name="SpawnPoint_Mid" type="Marker2D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector2(1024, 600)
+script = ExtResource("9_spawn_point")
+point_id = "spawn_mid_stage3"
+
+[node name="SpawnPoint_Right" type="Marker2D" parent="SpawnPoints" groups=["spawn_points"]]
+position = Vector2(1860, 600)
+script = ExtResource("9_spawn_point")
+point_id = "spawn_right_stage3"
+
+[node name="SpawnDirector" type="Node" parent="."]
+script = ExtResource("8_spawn_director")
+
+[node name="CombatDirector" type="Node" parent="."]
+script = ExtResource("4_combat_director")
+
+[node name="ExitArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 1
+monitoring = false
+position = Vector2(1940, 590)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitArea"]
+shape = SubResource("RectangleShape2D_exit")
+
+[node name="SigaIndicator" parent="." instance=ExtResource("5_siga_scene")]
+
+[node name="PrototypeHud" parent="." instance=ExtResource("6_hud_scene")]

@@ -929,6 +929,18 @@ func _execute_combo_attack(step: int) -> bool:
 	_current_attack_anim = atk.get("animation")
 	melee_attack.apply_attack_data(atk)
 
+	var holding_weapon: bool = _is_holding_combat_item()
+	if holding_weapon:
+		var held_combat: Node = get_node_or_null("HeldItemCombatComponent")
+		if held_combat != null:
+			var weapon_profile: Resource = held_combat.get("current_profile") as Resource
+			if weapon_profile != null and weapon_profile.get("attack_animation") != null:
+				var weapon_anim: StringName = weapon_profile.get("attack_animation") as StringName
+				if weapon_anim != &"":
+					_current_attack_anim = weapon_anim
+			if held_combat.has_method("prepare_profile_attack"):
+				held_combat.call("prepare_profile_attack")
+
 	# Mantém a janela de combo aberta durante o golpe para encadeamentos suaves
 	var win: float = float(atk.get("combo_window"))
 	if win > 0.0:
@@ -939,7 +951,7 @@ func _execute_combo_attack(step: int) -> bool:
 	if melee_attack.execute_attack(facing_direction):
 		var was_attacking: bool = (combat_state == CombatState.ATTACKING)
 		combat_state = CombatState.ATTACKING
-		if is_gabriel():
+		if is_gabriel() and not holding_weapon:
 			if _combo_step == 0 and not was_attacking:
 				# Som de empunhadura / saque da arma no início do combate
 				CombatFeedbackClass.play_gabriel_handling(self)

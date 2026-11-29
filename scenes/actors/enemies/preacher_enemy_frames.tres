@@ -1,0 +1,206 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_idle_00.png" id="1_idle0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_idle_01.png" id="2_idle1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_idle_02.png" id="3_idle2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_idle_03.png" id="4_idle3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_walk_00.png" id="5_walk0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_walk_01.png" id="6_walk1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_walk_02.png" id="7_walk2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_walk_03.png" id="8_walk3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_punch_00.png" id="9_punch0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_punch_01.png" id="10_punch1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_punch_02.png" id="11_punch2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_kick_00.png" id="12_kick0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_kick_01.png" id="13_kick1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_kick_02.png" id="14_kick2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_heavy_00.png" id="15_heavy0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_heavy_01.png" id="16_heavy1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_heavy_02.png" id="17_heavy2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_guard_00.png" id="18_guard0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_guard_01.png" id="19_guard1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_hurt_00.png" id="20_hurt0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_hurt_01.png" id="21_hurt1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_fall_00.png" id="22_fall0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_fall_01.png" id="23_fall1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_fall_02.png" id="24_fall2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_downed_00.png" id="25_downed0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_getup_00.png" id="26_getup0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_getup_01.png" id="27_getup1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_death_00.png" id="28_death0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_death_01.png" id="29_death1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_jump_atk_00.png" id="30_jumpatk0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_jump_atk_01.png" id="31_jumpatk1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_preach_00.png" id="32_preach0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_preach_01.png" id="33_preach1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/pregador/frames/pregador_preach_02.png" id="34_preach2"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("28_death0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_death1")
+}],
+"loop": false,
+"name": &"death",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("25_downed0")
+}],
+"loop": true,
+"name": &"downed",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("22_fall0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_fall1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_fall2")
+}],
+"loop": false,
+"name": &"fall",
+"speed": 9.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("26_getup0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_getup1")
+}],
+"loop": false,
+"name": &"getup",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("18_guard0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_guard1")
+}],
+"loop": true,
+"name": &"guard",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("15_heavy0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_heavy1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_heavy2")
+}],
+"loop": false,
+"name": &"heavy",
+"speed": 9.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("20_hurt0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_hurt1")
+}],
+"loop": false,
+"name": &"hurt",
+"speed": 9.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_idle0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_idle1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_idle2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_idle3")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("30_jumpatk0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_jumpatk1")
+}],
+"loop": false,
+"name": &"jump_atk",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_kick0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_kick1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_kick2")
+}],
+"loop": false,
+"name": &"kick",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("32_preach0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_preach1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_preach2")
+}],
+"loop": false,
+"name": &"preach",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_punch0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_punch1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_punch2")
+}],
+"loop": false,
+"name": &"punch",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_walk0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_walk1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_walk2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_walk3")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 8.0
+}]

@@ -9,12 +9,14 @@ const CombatFeedbackClass = preload("res://scripts/combat/combat_feedback.gd")
 var current_profile: HeldItemProfile = null
 var current_durability: int = -1
 var _pending_profile: HeldItemProfile = null
+var _pending_durability: int = -1
 var _has_pending_profile_change: bool = false
 var _owner_player: Node2D = null
 var _melee_attack: MeleeAttack = null
 var _anim_sprite: AnimatedSprite2D = null
 var _saved_attack_values: Dictionary = {}
 var _has_saved_values: bool = false
+var _swing_tween: Tween = null
 
 
 static func attach_to_player(player: Node) -> HeldItemCombatComponent:
@@ -47,14 +49,19 @@ func _ready() -> void:
 		_melee_attack.target_hit.connect(_on_target_hit)
 
 
-func set_profile(profile: HeldItemProfile) -> void:
+func set_profile(profile: HeldItemProfile, initial_durability: int = -1) -> void:
+	var resolved_durability: int = -1
+	if profile != null and profile.attack_enabled:
+		resolved_durability = initial_durability if initial_durability > 0 else profile.max_durability
 	if _melee_attack != null and _melee_attack.is_attacking:
 		_pending_profile = profile if profile != null and profile.attack_enabled else null
+		_pending_durability = resolved_durability
 		_has_pending_profile_change = true
 		return
 	current_profile = profile if profile != null and profile.attack_enabled else null
-	current_durability = profile.max_durability if current_profile != null else -1
+	current_durability = resolved_durability if current_profile != null else -1
 	_pending_profile = null
+	_pending_durability = -1
 	_has_pending_profile_change = false
 
 
@@ -91,10 +98,12 @@ func _on_attack_phase_changed(new_phase: int) -> void:
 	_save_attack_values()
 	_apply_profile_attack()
 	_apply_phase_timing(new_phase)
-	if new_phase == MeleeAttack.Phase.ACTIVE:
-		_start_swing_arc()
+	if new_phase == MeleeAttack.Phase.STARTUP:
+		_start_swing_startup()
+	elif new_phase == MeleeAttack.Phase.ACTIVE:
+		_start_swing_active()
 	elif new_phase == MeleeAttack.Phase.RECOVERY:
-		_reset_swing_arc()
+		_start_swing_recovery()
 
 
 func _on_attack_started() -> void:
@@ -106,6 +115,8 @@ func _on_attack_started() -> void:
 	if _anim_sprite != null and current_profile.attack_animation != &"":
 		if _anim_sprite.sprite_frames != null and _anim_sprite.sprite_frames.has_animation(current_profile.attack_animation):
 			_anim_sprite.play(current_profile.attack_animation)
+	if _melee_attack.current_phase == MeleeAttack.Phase.STARTUP:
+		_start_swing_startup()
 
 
 func _on_attack_ended() -> void:
@@ -129,14 +140,19 @@ func _apply_pending_profile() -> void:
 	if not _has_pending_profile_change:
 		return
 	current_profile = _pending_profile
-	current_durability = current_profile.max_durability if current_profile != null else -1
+	if current_profile != null:
+		current_durability = _pending_durability if _pending_durability > 0 else current_profile.max_durability
+	else:
+		current_durability = -1
 	_pending_profile = null
+	_pending_durability = -1
 	_has_pending_profile_change = false
 
 
 func _on_target_hit(_target: Node, _damage: float) -> void:
 	if current_profile == null or not current_profile.attack_enabled:
 		return
+	_apply_hit_impact_recoil()
 	if current_profile.breaks_on_hit:
 		_break_item()
 		return
@@ -144,6 +160,20 @@ func _on_target_hit(_target: Node, _damage: float) -> void:
 		current_durability -= 1
 		if current_durability <= 0:
 			_break_item()
+
+
+func _apply_hit_impact_recoil() -> void:
+	if _owner_player == null or current_profile == null:
+		return
+	var held: HeldItemComponent = _owner_player.get_node_or_null("Visual/HeldItemComponent") as HeldItemComponent
+	if held == null:
+		return
+	var spr: Sprite2D = held.get_item_sprite()
+	if spr == null:
+		return
+	var shudder_dir: float = -1.0 if _melee_attack == null or _melee_attack.facing_direction >= 0.0 else 1.0
+	var shudder_angle: float = 6.0 if current_profile.item_id == &"metro_fire_extinguisher" else 3.5
+	spr.rotation_degrees += shudder_dir * shudder_angle
 
 
 func _break_item() -> void:
@@ -160,7 +190,13 @@ func _break_item() -> void:
 	clear_profile(item_id)
 
 
-func _start_swing_arc() -> void:
+func _kill_swing_tween() -> void:
+	if _swing_tween != null and _swing_tween.is_valid():
+		_swing_tween.kill()
+	_swing_tween = null
+
+
+func _start_swing_startup() -> void:
 	if current_profile == null or not current_profile.swing_arc_enabled or _owner_player == null:
 		return
 	var held: HeldItemComponent = _owner_player.get_node_or_null("Visual/HeldItemComponent") as HeldItemComponent
@@ -169,16 +205,56 @@ func _start_swing_arc() -> void:
 	var spr: Sprite2D = held.get_item_sprite()
 	if spr == null:
 		return
+	_kill_swing_tween()
+	var start_rot: float = current_profile.rotation_degrees + current_profile.swing_start_angle
+	var dur: float = current_profile.attack_startup if current_profile.override_attack_timing else (_melee_attack.startup_duration if _melee_attack != null else 0.08)
+	_swing_tween = create_tween()
+	if _swing_tween != null:
+		_swing_tween.tween_property(spr, "rotation_degrees", start_rot, maxf(0.01, dur)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _start_swing_active() -> void:
+	if current_profile == null or not current_profile.swing_arc_enabled or _owner_player == null:
+		return
+	var held: HeldItemComponent = _owner_player.get_node_or_null("Visual/HeldItemComponent") as HeldItemComponent
+	if held == null:
+		return
+	var spr: Sprite2D = held.get_item_sprite()
+	if spr == null:
+		return
+	_kill_swing_tween()
 	var start_rot: float = current_profile.rotation_degrees + current_profile.swing_start_angle
 	var end_rot: float = current_profile.rotation_degrees + current_profile.swing_end_angle
 	spr.rotation_degrees = start_rot
 	var dur: float = current_profile.attack_active if current_profile.override_attack_timing else (_melee_attack.active_duration if _melee_attack != null else 0.12)
-	var tween: Tween = create_tween()
-	if tween != null:
-		tween.tween_property(spr, "rotation_degrees", end_rot, maxf(0.01, dur))
+	_swing_tween = create_tween()
+	if _swing_tween != null:
+		_swing_tween.tween_property(spr, "rotation_degrees", end_rot, maxf(0.01, dur)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _start_swing_recovery() -> void:
+	if current_profile == null or not current_profile.swing_arc_enabled or _owner_player == null:
+		return
+	var held: HeldItemComponent = _owner_player.get_node_or_null("Visual/HeldItemComponent") as HeldItemComponent
+	if held == null:
+		return
+	var spr: Sprite2D = held.get_item_sprite()
+	if spr == null:
+		return
+	_kill_swing_tween()
+	var rest_rot: float = current_profile.rotation_degrees
+	var dur: float = current_profile.attack_recovery if current_profile.override_attack_timing else (_melee_attack.recovery_duration if _melee_attack != null else 0.20)
+	_swing_tween = create_tween()
+	if _swing_tween != null:
+		_swing_tween.tween_property(spr, "rotation_degrees", rest_rot, maxf(0.01, dur)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _start_swing_arc() -> void:
+	_start_swing_active()
 
 
 func _reset_swing_arc() -> void:
+	_kill_swing_tween()
 	if _owner_player == null:
 		return
 	var held: HeldItemComponent = _owner_player.get_node_or_null("Visual/HeldItemComponent") as HeldItemComponent
@@ -211,6 +287,7 @@ func _save_attack_values() -> void:
 		"preferred_regions": _melee_attack.preferred_regions.duplicate(),
 		"hitbox_offset_y": _melee_attack.hitbox_offset_y,
 		"can_hit_props": _melee_attack.can_hit_props,
+		"is_projectile": _melee_attack.is_projectile,
 		"check_obstacles": _melee_attack.check_obstacles,
 		"obstacle_collision_mask": _melee_attack.obstacle_collision_mask,
 		"hitbox_size": hitbox_size
@@ -218,9 +295,22 @@ func _save_attack_values() -> void:
 	_has_saved_values = true
 
 
+func prepare_profile_attack() -> void:
+	if not _can_apply_item_profile_to_current_attack():
+		return
+	_save_attack_values()
+	_apply_profile_attack()
+	if current_profile != null and current_profile.override_attack_timing and _melee_attack != null:
+		_melee_attack.startup_duration = current_profile.attack_startup
+		_melee_attack.active_duration = current_profile.attack_active
+		_melee_attack.recovery_duration = current_profile.attack_recovery
+		_melee_attack.attack_cooldown = current_profile.attack_startup + current_profile.attack_active + current_profile.attack_recovery
+
+
 func _apply_profile_attack() -> void:
 	if _melee_attack == null or current_profile == null:
 		return
+	_melee_attack.is_projectile = false
 	_melee_attack.damage = current_profile.attack_damage
 	_melee_attack.horizontal_range = current_profile.attack_range
 	_melee_attack.depth_tolerance = current_profile.attack_depth_tolerance
@@ -279,6 +369,7 @@ func _restore_attack_values() -> void:
 	_melee_attack.preferred_regions = regions.duplicate() if regions is Array else []
 	_melee_attack.hitbox_offset_y = float(_saved_attack_values.get("hitbox_offset_y", _melee_attack.hitbox_offset_y))
 	_melee_attack.can_hit_props = bool(_saved_attack_values.get("can_hit_props", _melee_attack.can_hit_props))
+	_melee_attack.is_projectile = bool(_saved_attack_values.get("is_projectile", _melee_attack.is_projectile))
 	_melee_attack.check_obstacles = bool(_saved_attack_values.get("check_obstacles", _melee_attack.check_obstacles))
 	_melee_attack.obstacle_collision_mask = int(_saved_attack_values.get("obstacle_collision_mask", _melee_attack.obstacle_collision_mask))
 	var old_size: Variant = _saved_attack_values.get("hitbox_size", Vector2.ZERO)

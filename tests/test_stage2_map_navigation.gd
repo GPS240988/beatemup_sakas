@@ -41,7 +41,7 @@ func _run_tests() -> void:
 	await process_frame
 	map_menu.set("_entry_context", "continue")
 
-	_assert(map_menu.get("_hotspot_nodes").size() == 6, "Overview preserva os seis marcadores macro")
+	_assert(map_menu.get("_hotspot_nodes").size() == 7, "Overview preserva os sete marcadores macro")
 	_assert(map_menu.get("_stage2_hotspot_nodes").size() == 4, "Estágio 02 cria quatro marcadores internos")
 	_assert(map_menu.is_stage_unlocked(5) == true, "HAPPEN fica liberado no contexto continue/deploy")
 

@@ -77,9 +77,9 @@ func _run_tests() -> void:
 	if stage_title_lbl != null:
 		_assert(stage_title_lbl.text == "A LOCADORA", "Título da fase inicial deve ser 'A LOCADORA'")
 
-	# 3. Validação dos marcadores gerados (1-1, 1-2, 1-3, 1-4, B, 02)
+	# 3. Validação dos marcadores gerados (1-1, 1-2, 1-3, 1-4, B, 02, 03)
 	var hotspot_nodes: Array = map_menu.get("_hotspot_nodes")
-	_assert(hotspot_nodes.size() == 6, "Devem existir 6 marcadores de fase no mapa (encontrados %d)" % hotspot_nodes.size())
+	_assert(hotspot_nodes.size() == 7, "Devem existir 7 marcadores de fase no mapa (encontrados %d)" % hotspot_nodes.size())
 
 	# 4. Desbloqueio inicial
 	_assert(map_menu.is_stage_unlocked(0) == true, "Fase 1-1 deve estar desbloqueada inicialmente")

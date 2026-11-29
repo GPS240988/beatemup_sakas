@@ -22,12 +22,14 @@ var stage_1_completed: bool = false
 var stage_2_completed: bool = false
 var bonus_stage_unlocked: bool = false
 var stage_2_unlocked: bool = false
+var stage_3_unlocked: bool = false
 var max_unlocked_stage: int = 1
 var max_unlocked_map: int = 0
 var has_seen_bonus_transition: bool = false
 var has_seen_stage_2_transition: bool = false
 var has_seen_fase1_4_intro: bool = false
 var has_seen_phase2_1_intro: bool = false
+var has_seen_phase3_1_intro: bool = false
 var pending_transition_target: String = ""
 var pending_map_transition_mode: int = 0 # 0: POINT1_TO_BONUS, 1: BONUS_TO_POINT2, 2: FULL_PREVIEW
 var pending_map8_return_to_happen_finale: bool = false
@@ -178,6 +180,7 @@ func reset_session() -> void:
 	has_played_intro = false
 	has_seen_fase1_4_intro = false
 	has_seen_phase2_1_intro = false
+	has_seen_phase3_1_intro = false
 	current_continues = 1
 	pending_transition_target = ""
 	pending_map_transition_mode = 0
@@ -283,9 +286,19 @@ func is_stage_2_unlocked() -> bool:
 	return stage_2_unlocked
 
 
+## Verifica se a Fase 3 foi desbloqueada
+func is_stage_3_unlocked() -> bool:
+	return stage_3_unlocked
+
+
 ## Desbloqueia a Fase 2 e persiste a evolução
 func unlock_stage_2() -> void:
 	unlock_stage(2)
+
+
+## Desbloqueia a Fase 3 e persiste a evolução
+func unlock_stage_3() -> void:
+	unlock_stage(3)
 
 
 ## Desbloqueia fase numérica especificada e persiste a evolução
@@ -293,6 +306,8 @@ func unlock_stage(stage_num: int) -> void:
 	var was_unlocked := stage_2_unlocked
 	if stage_num >= 2:
 		stage_2_unlocked = true
+	if stage_num >= 3:
+		stage_3_unlocked = true
 	if stage_num > max_unlocked_stage:
 		max_unlocked_stage = stage_num
 	_save_campaign_progression()
@@ -307,11 +322,13 @@ func _save_campaign_progression() -> void:
 		"stage_2_completed": stage_2_completed,
 		"bonus_stage_unlocked": bonus_stage_unlocked,
 		"stage_2_unlocked": stage_2_unlocked,
+		"stage_3_unlocked": stage_3_unlocked,
 		"max_unlocked_stage": max_unlocked_stage,
 		"max_unlocked_map": max_unlocked_map,
 		"has_seen_bonus_transition": has_seen_bonus_transition,
 		"has_seen_stage_2_transition": has_seen_stage_2_transition,
-		"has_seen_phase2_1_intro": has_seen_phase2_1_intro
+		"has_seen_phase2_1_intro": has_seen_phase2_1_intro,
+		"has_seen_phase3_1_intro": has_seen_phase3_1_intro
 	}
 	var file := FileAccess.open(CAMPAIGN_SAVE_PATH, FileAccess.WRITE)
 	if file != null:
@@ -333,6 +350,7 @@ func _load_campaign_progression() -> void:
 		var d: Dictionary = json.data as Dictionary
 		bonus_stage_unlocked = bool(d.get("bonus_stage_unlocked", false))
 		stage_2_unlocked = bool(d.get("stage_2_unlocked", false))
+		stage_3_unlocked = bool(d.get("stage_3_unlocked", false))
 		max_unlocked_stage = int(d.get("max_unlocked_stage", 1))
 		stage_1_completed = bool(d.get("stage_1_completed", false))
 		stage_2_completed = bool(d.get("stage_2_completed", false))
@@ -343,6 +361,7 @@ func _load_campaign_progression() -> void:
 		has_seen_bonus_transition = bool(d.get("has_seen_bonus_transition", false))
 		has_seen_stage_2_transition = bool(d.get("has_seen_stage_2_transition", false))
 		has_seen_phase2_1_intro = bool(d.get("has_seen_phase2_1_intro", false))
+		has_seen_phase3_1_intro = bool(d.get("has_seen_phase3_1_intro", false))
 
 
 

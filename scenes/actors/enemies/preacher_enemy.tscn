@@ -1,0 +1,131 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/preacher_enemy.gd" id="1_preacher_script"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_health_script"]
+[ext_resource type="Script" path="res://scripts/components/melee_attack.gd" id="3_melee_script"]
+[ext_resource type="SpriteFrames" path="res://scenes/actors/enemies/preacher_enemy_frames.tres" id="4_preacher_frames"]
+[ext_resource type="Script" path="res://scripts/combat/impact_zones.gd" id="5_impact_zones"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_feet"]
+radius = 12.0
+height = 54.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hitbox"]
+size = Vector2(118, 70)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
+size = Vector2(54, 178)
+
+[node name="PreacherEnemy" type="CharacterBody2D" groups=["actors", "damageable", "enemies"]]
+y_sort_enabled = true
+collision_mask = 2
+motion_mode = 1
+script = ExtResource("1_preacher_script")
+display_name = "PREGADOR DA PLATAFORMA"
+archetype = 0
+palette_variant = 0
+preserve_original_palette_colors = true
+speed_x = 122.0
+speed_y = 85.0
+attack_horizontal_distance = 118.0
+attack_depth_tolerance = 26.0
+attack_windup_seconds = 0.55
+attack_cooldown = 1.8
+recovery_duration = 0.65
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -9)
+rotation = 1.5707963
+shape = SubResource("CapsuleShape2D_feet")
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="."]
+path_desired_distance = 15.0
+target_desired_distance = 25.0
+avoidance_enabled = true
+radius = 12.0
+neighbor_distance = 150.0
+max_neighbors = 8
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_health_script")
+max_health = 100.0
+current_health = 100.0
+
+[node name="MeleeAttack" type="Node2D" parent="."]
+script = ExtResource("3_melee_script")
+damage = 10.0
+horizontal_range = 118.0
+depth_tolerance = 26.0
+active_duration = 0.12
+recovery_duration = 0.65
+attack_cooldown = 1.8
+knockback_force = 82.0
+hitstun_duration = 0.18
+can_knockdown = false
+impact_profile = "punch"
+hitbox_offset_y = -126.0
+target_group = "player"
+can_hit_props = false
+check_obstacles = true
+obstacle_collision_mask = 2
+
+[node name="HitboxArea" type="Area2D" parent="MeleeAttack"]
+position = Vector2(59, -126)
+collision_layer = 8
+collision_mask = 4
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MeleeAttack/HitboxArea"]
+shape = SubResource("RectangleShape2D_hitbox")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+position = Vector2(0, -92)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("RectangleShape2D_hurtbox")
+
+[node name="ImpactZones" type="Node2D" parent="."]
+script = ExtResource("5_impact_zones")
+profile = 1
+
+[node name="Head" type="Marker2D" parent="ImpactZones"]
+position = Vector2(0, -172)
+
+[node name="UpperTorso" type="Marker2D" parent="ImpactZones"]
+position = Vector2(0, -124)
+
+[node name="LowerTorso" type="Marker2D" parent="ImpactZones"]
+position = Vector2(0, -78)
+
+[node name="Legs" type="Marker2D" parent="ImpactZones"]
+position = Vector2(0, -24)
+
+[node name="FloatingHealthBar" type="ProgressBar" parent="."]
+visible = false
+offset_left = -32.0
+offset_top = -204.0
+offset_right = 32.0
+offset_bottom = -197.0
+value = 100.0
+show_percentage = false
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Shadow" type="Polygon2D" parent="Visual"]
+color = Color(0.08, 0.08, 0.12, 0.45)
+polygon = PackedVector2Array(-38, 0, -26, -8, 0, -11, 26, -8, 38, 0, 26, 8, 0, 11, -26, 8)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual"]
+texture_filter = 1
+position = Vector2(0, -120)
+scale = Vector2(0.8, 0.8)
+sprite_frames = ExtResource("4_preacher_frames")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="PunchVisual" type="Node2D" parent="Visual"]
+visible = false
