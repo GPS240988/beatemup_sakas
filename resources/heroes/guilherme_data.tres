@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://d42pvkvwwusf" path="res://scripts/combat/hero_data.gd" id="1_8cke0"]
 [ext_resource type="Texture2D" uid="uid://dgsyp0ym34mjk" path="res://assets/sprites/characters/guilherme/especial_1_guilherme.webp" id="2_special_tex"]
+[ext_resource type="Resource" path="res://resources/heroes/guilherme_grip_pose_profile.tres" id="3_grip_profile"]
 
 [resource]
 script = ExtResource("1_8cke0")
@@ -9,4 +10,5 @@ hero_id = "guilherme"
 display_name = "Guilherme"
 hand_socket_offset = Vector2(38, -104)
 grip_rect = Rect2i(128, 148, 76, 94)
+grip_pose_profile = ExtResource("3_grip_profile")
 special_presentation_texture = ExtResource("2_special_tex")

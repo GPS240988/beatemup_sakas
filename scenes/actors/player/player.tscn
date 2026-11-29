@@ -37,6 +37,36 @@
 [ext_resource type="Texture2D" uid="uid://yrgc0elce4uq" path="res://assets/sprites/characters/guilherme/heavy_06.png" id="34_heavy6"]
 [ext_resource type="Script" path="res://scripts/actors/grenade_handler.gd" id="35_grenade_handler"]
 [ext_resource type="Script" path="res://scripts/components/aerial_visual_priority_component.gd" id="36_aerial_priority"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_idle_1h_01.png" id="37_hi1h1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_idle_1h_02.png" id="38_hi1h2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_idle_1h_03.png" id="39_hi1h3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_walk_1h_01.png" id="40_hw1h1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_walk_1h_02.png" id="41_hw1h2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_walk_1h_03.png" id="42_hw1h3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_walk_1h_04.png" id="43_hw1h4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_attack_1h_01.png" id="44_ha1h1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_attack_1h_02.png" id="45_ha1h2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_attack_1h_03.png" id="46_ha1h3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_attack_1h_04.png" id="47_ha1h4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_attack_1h_05.png" id="48_ha1h5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_attack_1h_06.png" id="49_ha1h6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_guard_1h_01.png" id="50_hg1h1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_guard_1h_02.png" id="51_hg1h2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_idle_2h_01.png" id="52_hi2h1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_idle_2h_02.png" id="53_hi2h2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_idle_2h_03.png" id="54_hi2h3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_walk_2h_01.png" id="55_hw2h1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_walk_2h_02.png" id="56_hw2h2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_walk_2h_03.png" id="57_hw2h3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_walk_2h_04.png" id="58_hw2h4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_attack_2h_01.png" id="59_ha2h1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_attack_2h_02.png" id="60_ha2h2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_attack_2h_03.png" id="61_ha2h3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_attack_2h_04.png" id="62_ha2h4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_attack_2h_05.png" id="63_ha2h5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_attack_2h_06.png" id="64_ha2h6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_guard_2h_01.png" id="65_hg2h1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/guilherme/hold_guard_2h_02.png" id="66_hg2h2"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_feet"]
 radius = 12.0
@@ -70,6 +100,22 @@ animations = [{
 "frames": [{"duration": 1.0, "texture": ExtResource("9_punch1")}, {"duration": 1.0, "texture": ExtResource("10_punch2")}, {"duration": 1.0, "texture": ExtResource("11_punch3")}], "loop": 0, "name": &"punch", "speed": 10.0
 }, {
 "frames": [{"duration": 1.0, "texture": ExtResource("5_walk1")}, {"duration": 1.0, "texture": ExtResource("6_walk2")}, {"duration": 1.0, "texture": ExtResource("7_walk3")}, {"duration": 1.0, "texture": ExtResource("8_walk4")}], "loop": 1, "name": &"walk", "speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("37_hi1h1")}, {"duration": 1.0, "texture": ExtResource("38_hi1h2")}, {"duration": 1.0, "texture": ExtResource("39_hi1h3")}], "loop": 1, "name": &"hold_idle_1h", "speed": 5.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("40_hw1h1")}, {"duration": 1.0, "texture": ExtResource("41_hw1h2")}, {"duration": 1.0, "texture": ExtResource("42_hw1h3")}, {"duration": 1.0, "texture": ExtResource("43_hw1h4")}], "loop": 1, "name": &"hold_walk_1h", "speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("44_ha1h1")}, {"duration": 1.0, "texture": ExtResource("45_ha1h2")}, {"duration": 1.0, "texture": ExtResource("46_ha1h3")}, {"duration": 1.0, "texture": ExtResource("47_ha1h4")}, {"duration": 1.0, "texture": ExtResource("48_ha1h5")}, {"duration": 1.0, "texture": ExtResource("49_ha1h6")}], "loop": 0, "name": &"hold_attack_1h", "speed": 14.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("50_hg1h1")}, {"duration": 1.0, "texture": ExtResource("51_hg1h2")}], "loop": 1, "name": &"hold_guard_1h", "speed": 6.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("52_hi2h1")}, {"duration": 1.0, "texture": ExtResource("53_hi2h2")}, {"duration": 1.0, "texture": ExtResource("54_hi2h3")}], "loop": 1, "name": &"hold_idle_2h", "speed": 5.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("55_hw2h1")}, {"duration": 1.0, "texture": ExtResource("56_hw2h2")}, {"duration": 1.0, "texture": ExtResource("57_hw2h3")}, {"duration": 1.0, "texture": ExtResource("58_hw2h4")}], "loop": 1, "name": &"hold_walk_2h", "speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("59_ha2h1")}, {"duration": 1.0, "texture": ExtResource("60_ha2h2")}, {"duration": 1.0, "texture": ExtResource("61_ha2h3")}, {"duration": 1.0, "texture": ExtResource("62_ha2h4")}, {"duration": 1.0, "texture": ExtResource("63_ha2h5")}, {"duration": 1.0, "texture": ExtResource("64_ha2h6")}], "loop": 0, "name": &"hold_attack_2h", "speed": 14.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("65_hg2h1")}, {"duration": 1.0, "texture": ExtResource("66_hg2h2")}], "loop": 1, "name": &"hold_guard_2h", "speed": 6.0
 }]
 
 [node name="Player" type="CharacterBody2D" unique_id=955176977 groups=["actors", "damageable", "player"]]

@@ -94,6 +94,8 @@ extends Resource
 ## Região retangular da mão/antebraço na textura-fonte (220×300) para recorte
 ## dinâmico do overlay. Cada herói define sua própria anatomia.
 @export var grip_rect: Rect2i = Rect2i(128, 148, 76, 94)
+## Perfil declarativo de poses anatômicas por quadro (SINGLE_HAND e TWO_HANDS).
+@export var grip_pose_profile: Resource = null
 
 @export_group("Combo 4 - Finisher / Gancho Pesado")
 @export var heavy4_damage: float = 35.0

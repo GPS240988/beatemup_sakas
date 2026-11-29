@@ -933,11 +933,15 @@ func _execute_combo_attack(step: int) -> bool:
 	if holding_weapon:
 		var held_combat: Node = get_node_or_null("HeldItemCombatComponent")
 		if held_combat != null:
-			var weapon_profile: Resource = held_combat.get("current_profile") as Resource
-			if weapon_profile != null and weapon_profile.get("attack_animation") != null:
-				var weapon_anim: StringName = weapon_profile.get("attack_animation") as StringName
-				if weapon_anim != &"":
-					_current_attack_anim = weapon_anim
+			var resolved_anim: StringName = &""
+			if held_combat.has_method("resolve_attack_animation_name"):
+				resolved_anim = held_combat.call("resolve_attack_animation_name") as StringName
+			if resolved_anim == &"":
+				var weapon_profile: Resource = held_combat.get("current_profile") as Resource
+				if weapon_profile != null and weapon_profile.get("attack_animation") != null:
+					resolved_anim = weapon_profile.get("attack_animation") as StringName
+			if resolved_anim != &"":
+				_current_attack_anim = resolved_anim
 			if held_combat.has_method("prepare_profile_attack"):
 				held_combat.call("prepare_profile_attack")
 
@@ -1337,12 +1341,32 @@ func _update_facing_direction(horizontal_input: float) -> void:
 		visual_root.scale.x = facing_direction
 
 
-## Alterna as animações de sprite conforme o estado de movimento
+## Alterna as animações de sprite conforme o estado de movimento e empunhadura
 func _update_animation(anim_name: StringName) -> void:
 	if anim_sprite == null:
 		return
-	if anim_sprite.animation != anim_name:
-		anim_sprite.play(anim_name)
+	var target_anim: StringName = _resolve_held_state_animation(anim_name)
+	if anim_sprite.animation != target_anim:
+		anim_sprite.play(target_anim)
+
+
+func _resolve_held_state_animation(base_anim: StringName) -> StringName:
+	if not (base_anim in [&"idle", &"walk", &"guard"]):
+		return base_anim
+	if anim_sprite == null or anim_sprite.sprite_frames == null:
+		return base_anim
+	var held_comp: Node = get_node_or_null("Visual/HeldItemComponent")
+	if held_comp == null or not held_comp.has_method("is_holding_item") or not bool(held_comp.call("is_holding_item")):
+		return base_anim
+	var profile: Resource = held_comp.get("active_profile") as Resource
+	if profile == null:
+		return base_anim
+	var grip_mode_val: int = int(profile.get("grip_mode")) if profile.get("grip_mode") != null else 0
+	var suffix: String = "_2h" if grip_mode_val == HeldItemProfile.GripMode.TWO_HANDS else "_1h"
+	var candidate: StringName = StringName("hold_" + String(base_anim) + suffix)
+	if anim_sprite.sprite_frames.has_animation(candidate):
+		return candidate
+	return base_anim
 
 
 ## Garante que o jogador não ultrapasse a área delimitada manualmente
@@ -1377,9 +1401,9 @@ func _on_attack_ended() -> void:
 			melee_attack.current_phase = MeleeAttack.Phase.INACTIVE
 		combat_state = CombatState.NORMAL
 		state_changed.emit("Normal")
-		if anim_sprite != null and (anim_sprite.animation in [&"punch", &"kick", &"heavy", &"shot_1", &"shot_2", &"jump_atk"]):
+		if anim_sprite != null and (anim_sprite.animation in [&"punch", &"kick", &"heavy", &"shot_1", &"shot_2", &"jump_atk", &"hold_attack_1h", &"hold_attack_2h"]):
 			if not _is_jumping and not _is_guarding:
-				anim_sprite.play("idle")
+				_update_animation(&"idle")
 		if _input_buffered:
 			_input_buffered = false
 			_on_attack_button_pressed()
@@ -1409,18 +1433,18 @@ func _on_attack_ended() -> void:
 		_combo_step = 0
 		_gabriel_step3_confirmed = false
 
-	if anim_sprite != null and (anim_sprite.animation in [&"punch", &"kick", &"heavy", &"shot_1", &"shot_2", &"jump_atk"]):
+	if anim_sprite != null and (anim_sprite.animation in [&"punch", &"kick", &"heavy", &"shot_1", &"shot_2", &"jump_atk", &"hold_attack_1h", &"hold_attack_2h"]):
 		if not _is_jumping and not _is_guarding:
-			anim_sprite.play("idle")
+			_update_animation(&"idle")
 
 
 ## Garante que animações de golpe que terminem não fiquem presas no último quadro
 func _on_anim_sprite_animation_finished() -> void:
 	if anim_sprite == null or health_component == null or health_component.is_dead:
 		return
-	if anim_sprite.animation in [&"heavy", &"punch", &"kick", &"shot_1", &"shot_2", &"jump_atk"]:
+	if anim_sprite.animation in [&"heavy", &"punch", &"kick", &"shot_1", &"shot_2", &"jump_atk", &"hold_attack_1h", &"hold_attack_2h"]:
 		if not _is_jumping and not _is_guarding and (melee_attack == null or not melee_attack.is_attacking):
-			anim_sprite.play("idle")
+			_update_animation(&"idle")
 
 
 ## Processamento de disparo de projéteis e transições de fase de ataque (Gabriel)

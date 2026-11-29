@@ -76,7 +76,7 @@ func _test_hero_with_items(hero_id: String) -> void:
 	await physics_frame
 	while player.melee_attack.is_attacking:
 		await create_timer(0.04).timeout
-	await physics_frame
+	await create_timer(0.15).timeout
 	await physics_frame
 	_assert(combat.current_durability == 3, "%s: Golpe no vazio não consome durabilidade" % hero_id)
 

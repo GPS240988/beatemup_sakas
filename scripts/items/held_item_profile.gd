@@ -17,6 +17,12 @@ enum GripMode {
 @export var hand_offset: Vector2 = Vector2.ZERO
 @export_range(-180.0, 180.0, 0.5) var rotation_degrees: float = 0.0
 @export var grip_mode: GripMode = GripMode.SINGLE_HAND
+## Pontos normalizados (0.0..1.0 na textura do item) onde as mãos seguram o objeto.
+## Vector2(-1, -1) indica perfil legado baseado em hand_offset.
+@export var primary_grip_point: Vector2 = Vector2(-1.0, -1.0)
+@export var secondary_grip_point: Vector2 = Vector2(-1.0, -1.0)
+## Orientação do eixo de empunhadura dentro da textura do item (em graus; 0 = +X, 90 = +Y).
+@export_range(-180.0, 180.0, 0.5) var grip_axis_angle_degrees: float = 90.0
 @export var secondary_hand_offset: Vector2 = Vector2.ZERO
 @export var secondary_hand_texture: Texture2D
 @export var secondary_hand_scale: Vector2 = Vector2.ONE
@@ -69,3 +75,17 @@ enum GripMode {
 
 func is_valid() -> bool:
 	return item_id != &"" and texture != null and visual_scale.x > 0.0 and visual_scale.y > 0.0
+
+
+func has_primary_grip_point() -> bool:
+	return primary_grip_point.x >= 0.0 and primary_grip_point.x <= 1.0 and primary_grip_point.y >= 0.0 and primary_grip_point.y <= 1.0
+
+
+func has_secondary_grip_point() -> bool:
+	return secondary_grip_point.x >= 0.0 and secondary_grip_point.x <= 1.0 and secondary_grip_point.y >= 0.0 and secondary_grip_point.y <= 1.0
+
+
+func has_valid_two_hand_grip() -> bool:
+	if not has_primary_grip_point() or not has_secondary_grip_point():
+		return false
+	return primary_grip_point.distance_to(secondary_grip_point) >= 0.02

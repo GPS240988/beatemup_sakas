@@ -112,11 +112,27 @@ func _on_attack_started() -> void:
 	_save_attack_values()
 	_apply_profile_attack()
 	_apply_phase_timing(_melee_attack.current_phase)
-	if _anim_sprite != null and current_profile.attack_animation != &"":
-		if _anim_sprite.sprite_frames != null and _anim_sprite.sprite_frames.has_animation(current_profile.attack_animation):
-			_anim_sprite.play(current_profile.attack_animation)
+	var target_anim: StringName = resolve_attack_animation_name()
+	if _anim_sprite != null and target_anim != &"":
+		if _anim_sprite.sprite_frames != null and _anim_sprite.sprite_frames.has_animation(target_anim):
+			_anim_sprite.play(target_anim)
 	if _melee_attack.current_phase == MeleeAttack.Phase.STARTUP:
 		_start_swing_startup()
+
+
+func resolve_attack_animation_name() -> StringName:
+	if current_profile == null:
+		return &""
+	if _anim_sprite != null and _anim_sprite.sprite_frames != null:
+		if current_profile.attack_animation != &"" and _anim_sprite.sprite_frames.has_animation(current_profile.attack_animation):
+			return current_profile.attack_animation
+		var grip_anim: StringName = &"hold_attack_2h" if current_profile.grip_mode == HeldItemProfile.GripMode.TWO_HANDS else &"hold_attack_1h"
+		if _anim_sprite.sprite_frames.has_animation(grip_anim):
+			return grip_anim
+		var fallback_anim: StringName = &"heavy" if current_profile.grip_mode == HeldItemProfile.GripMode.TWO_HANDS else &"punch"
+		if _anim_sprite.sprite_frames.has_animation(fallback_anim):
+			return fallback_anim
+	return current_profile.attack_animation
 
 
 func _on_attack_ended() -> void:
@@ -168,12 +184,14 @@ func _apply_hit_impact_recoil() -> void:
 	var held: HeldItemComponent = _owner_player.get_node_or_null("Visual/HeldItemComponent") as HeldItemComponent
 	if held == null:
 		return
-	var spr: Sprite2D = held.get_item_sprite()
-	if spr == null:
-		return
 	var shudder_dir: float = -1.0 if _melee_attack == null or _melee_attack.facing_direction >= 0.0 else 1.0
-	var shudder_angle: float = 6.0 if current_profile.item_id == &"metro_fire_extinguisher" else 3.5
-	spr.rotation_degrees += shudder_dir * shudder_angle
+	var shudder_angle: float = 6.0 if current_profile.grip_mode == HeldItemProfile.GripMode.TWO_HANDS else 3.5
+	if held.is_using_pose_driven_grip():
+		held.set_swing_additive_angle(shudder_dir * shudder_angle)
+		return
+	var spr: Sprite2D = held.get_item_sprite()
+	if spr != null:
+		spr.rotation_degrees += shudder_dir * shudder_angle
 
 
 func _break_item() -> void:
@@ -200,7 +218,7 @@ func _start_swing_startup() -> void:
 	if current_profile == null or not current_profile.swing_arc_enabled or _owner_player == null:
 		return
 	var held: HeldItemComponent = _owner_player.get_node_or_null("Visual/HeldItemComponent") as HeldItemComponent
-	if held == null:
+	if held == null or held.is_using_pose_driven_grip():
 		return
 	var spr: Sprite2D = held.get_item_sprite()
 	if spr == null:
@@ -217,7 +235,7 @@ func _start_swing_active() -> void:
 	if current_profile == null or not current_profile.swing_arc_enabled or _owner_player == null:
 		return
 	var held: HeldItemComponent = _owner_player.get_node_or_null("Visual/HeldItemComponent") as HeldItemComponent
-	if held == null:
+	if held == null or held.is_using_pose_driven_grip():
 		return
 	var spr: Sprite2D = held.get_item_sprite()
 	if spr == null:
@@ -237,6 +255,9 @@ func _start_swing_recovery() -> void:
 		return
 	var held: HeldItemComponent = _owner_player.get_node_or_null("Visual/HeldItemComponent") as HeldItemComponent
 	if held == null:
+		return
+	if held.is_using_pose_driven_grip():
+		held.set_swing_additive_angle(0.0)
 		return
 	var spr: Sprite2D = held.get_item_sprite()
 	if spr == null:
@@ -259,6 +280,9 @@ func _reset_swing_arc() -> void:
 		return
 	var held: HeldItemComponent = _owner_player.get_node_or_null("Visual/HeldItemComponent") as HeldItemComponent
 	if held == null:
+		return
+	held.set_swing_additive_angle(0.0)
+	if held.is_using_pose_driven_grip():
 		return
 	var spr: Sprite2D = held.get_item_sprite()
 	if spr != null and current_profile != null:
