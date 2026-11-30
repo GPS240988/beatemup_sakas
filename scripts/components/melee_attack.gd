@@ -23,6 +23,8 @@ signal target_hit(target: Node, damage: float)
 
 ## Dano causado pelo ataque
 @export var damage: float = 20.0
+## Se > 0.0, sobrescreve o dano para esta fração da vida máxima do alvo (ex: 0.5 = metade da vida)
+var damage_percent_max_hp: float = 0.0
 
 ## Alcance horizontal máximo em pixels
 @export var horizontal_range: float = 70.0
@@ -414,9 +416,13 @@ func _try_hit_target(node: Node) -> void:
 		hit_dir_x = facing_direction
 	var hit_direction_vec := Vector2(hit_dir_x, 0.0)
 
+	var final_damage: float = damage
+	if damage_percent_max_hp > 0.0 and target_health != null and target_health.max_health > 0.0:
+		final_damage = target_health.max_health * damage_percent_max_hp
+
 	# Criação desacoplada de DamageInfo (FASE 6 / COMBATE ARCADE)
 	var damage_info := DamageInfoClass.new(
-		damage,
+		final_damage,
 		_owner_actor,
 		attacker_pos,
 		hit_direction_vec,

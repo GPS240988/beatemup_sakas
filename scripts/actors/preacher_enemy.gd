@@ -6,6 +6,27 @@ extends EnemyAI
 ## e empurrão de palma de curto alcance (punch) dentro da máquina de estados da EnemyAI.
 
 const CALL_SFX_PATH: String = "res://assets/audio/sfx/preacher_amplified_call.wav"
+const ARCADE_FONT: FontFile = preload("res://assets/fonts/arcade_bold.ttf")
+
+const PREACH_COMBAT_LINES: Array[String] = [
+	"Venha pro lado bom da Força! Tem café na saída!",
+	"Arrepende-te antes do próximo combo, irmão!",
+	"O lado luminoso da Força não cobra passagem!",
+	"Larga esse guarda-chuva e aceita a bênção do metrô!",
+	"Irmão, a luz te chama… e meu sermão tem 4 horas!",
+	"Sinta a Força do bem! (E do meu microfone!)",
+	"Quem bate no pregador ganha karma negativo na catraca!",
+	"Convertei-vos! O trem da redenção passa na via 2!",
+	"Não resista ao lado bom da Força — temos biscoito!",
+	"Paz na plataforma! Mas se correr, eu prego correndo!"
+]
+
+const PREACH_HURT_LINES: Array[String] = [
+	"Ai! Isso não estava no meu sermão!",
+	"Ei! Microfone sem fio não é escudo!",
+	"A Força está meio agressiva hoje, hein?!",
+	"Ofereço a outra face… mas só depois desse golpe!"
+]
 const SONIC_WAVE_PATHS: Array[String] = [
 	"res://assets/sprites/effects/metro/preacher_sonic_wave_00.png",
 	"res://assets/sprites/effects/metro/preacher_sonic_wave_01.png",
@@ -42,6 +63,9 @@ var _baseline_melee: Dictionary = {}
 var _active_sonic_vfx: AnimatedSprite2D = null
 var _last_attack_mode: String = "none"
 var _counter_attack_queued: bool = false
+var _speech_bubble: PanelContainer = null
+var _speech_cooldown: float = 0.0
+var _last_speech_line: String = ""
 
 
 func _ready() -> void:
@@ -58,6 +82,7 @@ func _ready() -> void:
 	recovery_duration = 0.65
 
 	super._ready()
+	_speech_cooldown = randf_range(0.4, 2.2)
 
 	if health_component != null:
 		health_component.max_health = 100.0
@@ -240,6 +265,10 @@ func _trigger_attack() -> void:
 			melee_attack.hitbox_offset_y = -126.0
 			_spawn_sonic_wave_vfx()
 			CombatFeedback.play_sound(self, CALL_SFX_PATH, -4.0, 0.04)
+			_try_speak_from_pool(PREACH_COMBAT_LINES, 0.85, 4.2)
+
+	if selected_mode != "amplified_call":
+		_try_speak_from_pool(PREACH_COMBAT_LINES, 0.45, 4.0)
 
 	melee_attack.execute_attack(facing_direction)
 
@@ -289,6 +318,78 @@ func _process_flanking(delta: float) -> void:
 				velocity.y += (speed_y * 0.4) if global_position.y >= player_target.global_position.y else -(speed_y * 0.4)
 
 
+func _physics_process(delta: float) -> void:
+	if _speech_cooldown > 0.0:
+		_speech_cooldown = maxf(0.0, _speech_cooldown - delta)
+	super._physics_process(delta)
+
+
+func _try_speak_from_pool(pool: Array[String], chance: float = 0.5, duration: float = 4.0) -> void:
+	if pool.is_empty() or _speech_cooldown > 0.0 or not is_inside_tree():
+		return
+	if health_component != null and health_component.is_dead:
+		return
+	if randf() > chance:
+		return
+	var candidates: Array[String] = []
+	for line in pool:
+		if line != _last_speech_line:
+			candidates.append(line)
+	if candidates.is_empty():
+		candidates = pool
+	var chosen: String = candidates[randi() % candidates.size()]
+	_last_speech_line = chosen
+	_speech_cooldown = randf_range(5.0, 7.5)
+	_show_speech_bubble(chosen, duration)
+
+
+func _show_speech_bubble(dialogue_text: String, duration: float = 4.0) -> void:
+	_clear_speech_bubble()
+	if not is_inside_tree():
+		return
+	_speech_bubble = PanelContainer.new()
+	_speech_bubble.name = "PreacherSpeechBubble"
+	_speech_bubble.position = Vector2(-210.0, -345.0)
+	_speech_bubble.custom_minimum_size = Vector2(420.0, 68.0)
+	_speech_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_speech_bubble.z_index = 120
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.97, 0.94, 0.84, 0.96)
+	style.border_color = Color(0.14, 0.12, 0.18, 1.0)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 16.0
+	style.content_margin_right = 16.0
+	style.content_margin_top = 10.0
+	style.content_margin_bottom = 10.0
+	_speech_bubble.add_theme_stylebox_override("panel", style)
+	var speech := Label.new()
+	speech.text = dialogue_text
+	speech.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	speech.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if ARCADE_FONT != null:
+		speech.add_theme_font_override("font", ARCADE_FONT)
+	speech.add_theme_font_size_override("font_size", 20)
+	speech.add_theme_color_override("font_color", Color(0.12, 0.08, 0.06, 1.0))
+	speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_speech_bubble.add_child(speech)
+	add_child(_speech_bubble)
+	var bubble_ref: WeakRef = weakref(_speech_bubble)
+	var tree: SceneTree = get_tree()
+	if tree != null:
+		tree.create_timer(duration).timeout.connect(func() -> void:
+			var bubble: PanelContainer = bubble_ref.get_ref() as PanelContainer
+			if bubble != null and is_instance_valid(bubble):
+				bubble.queue_free()
+		)
+
+
+func _clear_speech_bubble() -> void:
+	if _speech_bubble != null and is_instance_valid(_speech_bubble):
+		_speech_bubble.queue_free()
+	_speech_bubble = null
+
+
 func _clear_sonic_wave_vfx() -> void:
 	if _active_sonic_vfx != null and is_instance_valid(_active_sonic_vfx):
 		_active_sonic_vfx.queue_free()
@@ -303,17 +404,20 @@ func _on_attack_ended() -> void:
 func _on_damaged(amount: float) -> void:
 	_clear_sonic_wave_vfx()
 	_restore_melee_baseline()
+	_try_speak_from_pool(PREACH_HURT_LINES, 0.35, 2.2)
 	super._on_damaged(amount)
 
 
 func _on_damaged_info(info: RefCounted) -> void:
 	_clear_sonic_wave_vfx()
 	_restore_melee_baseline()
+	_try_speak_from_pool(PREACH_HURT_LINES, 0.35, 2.2)
 	super._on_damaged_info(info)
 
 
 func _on_died() -> void:
 	_clear_sonic_wave_vfx()
+	_clear_speech_bubble()
 	_restore_melee_baseline()
 	super._on_died()
 

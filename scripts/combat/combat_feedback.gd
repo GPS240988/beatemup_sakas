@@ -96,6 +96,9 @@ const SFX_COCA_PICKUP: String = "res://assets/audio/sfx/Coca-Cola.mp3"
 const SFX_ABRIR_LATINHA: String = "res://assets/audio/sfx/abrir latinha.mp3"
 const SFX_GARRAFA_QUEBRANDO: String = "res://assets/audio/sfx/garrafa_quebrando.mp3"
 const SFX_BEBADO_ARROTO: String = "res://assets/audio/sfx/arroto.mp3"
+const SFX_UMBRELLA_HIT: String = "res://assets/audio/sfx/sfx_umbrella_hit.wav"
+const SFX_EXTINGUISHER_HIT: String = "res://assets/audio/sfx/sfx_extinguisher_hit.wav"
+const SFX_HAVAIANAS_DE_PAU: String = "res://assets/audio/sfx/sfx_havaianas_de_pau.wav"
 const SFX_REVISTA_PICKUP: String = "res://assets/audio/sfx/Revista.mp3"
 const SFX_EMMANUELLE_PICKUP: String = "res://assets/audio/sfx/emmanuelle.mp3"
 const SFX_PROP_BOX_HIT: String = "res://assets/audio/sfx/Pancada na Caixa.mp3"
@@ -210,6 +213,12 @@ static func play_impact_sound(context_node: Node, profile: String = "punch") -> 
 			play_sound(context_node, SFX_GARRAFA_QUEBRANDO, 1.0, 0.03)
 		"arroto", "bebado_arroto":
 			play_sound(context_node, SFX_BEBADO_ARROTO, 1.0, 0.04)
+		"umbrella":
+			play_sound(context_node, SFX_UMBRELLA_HIT, 0.5, 0.05)
+		"extinguisher":
+			play_sound(context_node, SFX_EXTINGUISHER_HIT, 1.5, 0.04)
+		"havaianas_de_pau":
+			play_sound(context_node, SFX_HAVAIANAS_DE_PAU, 2.5, 0.03)
 		_:
 			play_sound(context_node, SFX_SOCO_2, -0.5, 0.05)
 
@@ -467,6 +476,34 @@ static func spawn_hit_spark(parent: Node, pos: Vector2, direction: Vector2, prof
 					anim_name = &"impacto"
 					sprite_scale = 0.70
 					visual_offset = Vector2(43.0, 35.0)
+			"umbrella":
+				if vfx_frames.has_animation(&"umbrella_slash"):
+					anim_name = &"umbrella_slash"
+					sprite_scale = 1.05
+					visual_offset = Vector2(-24.0, -34.0)
+				else:
+					anim_name = &"blunt_hit"
+					sprite_scale = 1.05
+					visual_offset = Vector2(0.0, -6.0)
+			"extinguisher":
+				if vfx_frames.has_animation(&"extinguisher_smash"):
+					anim_name = &"extinguisher_smash"
+					sprite_scale = 1.15
+					visual_offset = Vector2(0.0, -18.0)
+				else:
+					anim_name = &"crit_hit"
+					sprite_scale = 1.0
+					visual_offset = Vector2.ZERO
+			"havaianas_de_pau":
+				_spawn_comic_callout(scene_root, pos, "HAVAIANAS DE PAU!")
+				if vfx_frames.has_animation(&"crit_hit"):
+					anim_name = &"crit_hit"
+					sprite_scale = 1.1
+					visual_offset = Vector2.ZERO
+				else:
+					anim_name = &"combinado"
+					sprite_scale = 0.95
+					visual_offset = Vector2(21.0, 26.0)
 			_:
 				anim_name = &"impacto"
 				sprite_scale = 0.70
@@ -475,7 +512,7 @@ static func spawn_hit_spark(parent: Node, pos: Vector2, direction: Vector2, prof
 		var facing_sign: float = -1.0 if direction.x < 0.0 else 1.0
 		effect_sprite.offset = Vector2(visual_offset.x * facing_sign, visual_offset.y)
 		effect_sprite.scale = Vector2(sprite_scale * facing_sign, sprite_scale)
-		effect_sprite.rotation = 0.0 if anim_name in [&"blunt_hit", &"hit_spark", &"crit_hit", &"bullet_impact", &"muzzle_pistol"] else randf_range(-0.25, 0.25)
+		effect_sprite.rotation = 0.0 if anim_name in [&"blunt_hit", &"hit_spark", &"crit_hit", &"bullet_impact", &"muzzle_pistol", &"umbrella_slash", &"extinguisher_smash"] else randf_range(-0.25, 0.25)
 		if not effect_sprite.is_inside_tree():
 			parent.add_child(effect_sprite)
 
@@ -588,6 +625,27 @@ static func spawn_hit_spark(parent: Node, pos: Vector2, direction: Vector2, prof
 			particles.color = Color(0.3, 0.85, 1.0, 1.0) # Azul elétrico sobrenatural
 			particles.scale_amount_min = 3.5
 			particles.scale_amount_max = 6.5
+		"umbrella":
+			particles.amount = 10
+			particles.initial_velocity_min = 140.0
+			particles.initial_velocity_max = 260.0
+			particles.color = Color(0.55, 0.88, 1.0, 1.0) # Brilho azul-claro do corte do guarda-chuva
+			particles.scale_amount_min = 2.0
+			particles.scale_amount_max = 3.8
+		"extinguisher":
+			particles.amount = 22
+			particles.initial_velocity_min = 210.0
+			particles.initial_velocity_max = 390.0
+			particles.color = Color(0.94, 0.96, 1.0, 0.95) # Nuvem branca/prata pressurizada do extintor
+			particles.scale_amount_min = 3.2
+			particles.scale_amount_max = 6.0
+		"havaianas_de_pau":
+			particles.amount = 20
+			particles.initial_velocity_min = 190.0
+			particles.initial_velocity_max = 360.0
+			particles.color = Color(1.0, 0.85, 0.25, 1.0) # Estalo dourado das Havaianas de Pau
+			particles.scale_amount_min = 3.0
+			particles.scale_amount_max = 5.5
 		_:
 			particles.amount = 10
 			particles.initial_velocity_min = 140.0
@@ -786,3 +844,34 @@ static func spawn_afterimage(actor: CharacterBody2D, tint: Color = Color(0.3, 0.
 		tween.tween_callback(ghost.queue_free)
 	else:
 		ghost.queue_free()
+
+
+## Exibe letreiro arcade cômico flutuante sobre o ponto de impacto (ex: "HAVAIANAS DE PAU!")
+static func _spawn_comic_callout(scene_root: Node, world_pos: Vector2, text_msg: String) -> void:
+	if scene_root == null or not is_instance_valid(scene_root) or not scene_root.is_inside_tree():
+		return
+	var lbl := Label.new()
+	lbl.name = "ComicCalloutLabel"
+	lbl.text = text_msg
+	lbl.top_level = true
+	lbl.global_position = world_pos + Vector2(-130.0, -76.0)
+	lbl.custom_minimum_size = Vector2(260.0, 36.0)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.z_index = 220
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var font_path: String = "res://assets/fonts/arcade_bold.ttf"
+	if ResourceLoader.exists(font_path):
+		var fnt: FontFile = load(font_path) as FontFile
+		if fnt != null:
+			lbl.add_theme_font_override("font", fnt)
+	lbl.add_theme_font_size_override("font_size", 20)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.18, 1.0))
+	lbl.add_theme_color_override("font_outline_color", Color(0.12, 0.05, 0.02, 1.0))
+	lbl.add_theme_constant_override("outline_size", 6)
+	scene_root.add_child(lbl)
+	var tw: Tween = lbl.create_tween()
+	if tw != null:
+		tw.set_parallel(true)
+		tw.tween_property(lbl, "global_position:y", lbl.global_position.y - 44.0, 0.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(lbl, "modulate:a", 0.0, 0.75).set_delay(0.25)
+		tw.chain().tween_callback(lbl.queue_free)

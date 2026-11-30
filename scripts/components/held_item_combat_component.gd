@@ -17,6 +17,7 @@ var _anim_sprite: AnimatedSprite2D = null
 var _saved_attack_values: Dictionary = {}
 var _has_saved_values: bool = false
 var _swing_tween: Tween = null
+var _thrown_in_current_attack: bool = false
 
 
 static func attach_to_player(player: Node) -> HeldItemCombatComponent:
@@ -107,6 +108,7 @@ func _on_attack_phase_changed(new_phase: int) -> void:
 
 
 func _on_attack_started() -> void:
+	_thrown_in_current_attack = false
 	if not _can_apply_item_profile_to_current_attack():
 		return
 	_save_attack_values()
@@ -136,6 +138,8 @@ func resolve_attack_animation_name() -> StringName:
 
 
 func _on_attack_ended() -> void:
+	if current_profile != null and current_profile.throws_on_attack and not _thrown_in_current_attack:
+		_execute_throw_on_attack(null)
 	_reset_swing_arc()
 	_restore_attack_values()
 	_apply_pending_profile()
@@ -165,10 +169,13 @@ func _apply_pending_profile() -> void:
 	_has_pending_profile_change = false
 
 
-func _on_target_hit(_target: Node, _damage: float) -> void:
+func _on_target_hit(target: Node, _damage: float) -> void:
 	if current_profile == null or not current_profile.attack_enabled:
 		return
 	_apply_hit_impact_recoil()
+	if current_profile.throws_on_attack and not _thrown_in_current_attack:
+		_execute_throw_on_attack(target)
+		return
 	if current_profile.breaks_on_hit:
 		_break_item()
 		return
@@ -176,6 +183,57 @@ func _on_target_hit(_target: Node, _damage: float) -> void:
 		current_durability -= 1
 		if current_durability <= 0:
 			_break_item()
+
+
+## Executa o arremesso balístico do item ao atacar (ex: Havaianas de Pau saindo voando da mão)
+func _execute_throw_on_attack(hit_target: Node = null) -> void:
+	if _thrown_in_current_attack or current_profile == null:
+		return
+	_thrown_in_current_attack = true
+	var profile: HeldItemProfile = current_profile
+	var item_id: StringName = profile.item_id
+	var remaining_dur: int = current_durability
+	if remaining_dur > 0:
+		remaining_dur -= 1
+
+	var facing: float = _melee_attack.facing_direction if _melee_attack != null else 1.0
+	var player_pos: Vector2 = _owner_player.global_position if _owner_player != null and is_instance_valid(_owner_player) else Vector2.ZERO
+	var start_pos: Vector2 = player_pos + Vector2(facing * 20.0, -80.0)
+
+	var target_land_pos: Vector2 = player_pos + Vector2(facing * 420.0, 0.0)
+	if hit_target != null and is_instance_valid(hit_target) and hit_target is Node2D:
+		var target_pos: Vector2 = (hit_target as Node2D).global_position
+		target_land_pos = Vector2(target_pos.x + facing * 24.0, target_pos.y)
+
+	# Desequipa das mãos do jogador imediatamente
+	if _owner_player != null:
+		var held: HeldItemComponent = _owner_player.get_node_or_null("Visual/HeldItemComponent") as HeldItemComponent
+		if held != null:
+			held.unequip_item(item_id)
+	clear_profile(item_id)
+
+	# O chinelo nunca se destrói completamente ao ser arremessado: sempre cai no chão
+	if profile.ground_pickup_scene != null:
+		var host: Node = _owner_player.get_parent() if _owner_player != null and _owner_player.get_parent() != null else (get_tree().current_scene if get_tree() != null else null)
+		if host != null:
+			var pickup_node: Node2D = profile.ground_pickup_scene.instantiate() as Node2D
+			if pickup_node != null:
+				if "remaining_durability" in pickup_node:
+					pickup_node.set("remaining_durability", remaining_dur)
+				host.add_child(pickup_node)
+				if pickup_node.has_method("launch_thrown_trajectory"):
+					pickup_node.call("launch_thrown_trajectory",
+						start_pos, target_land_pos, 0.45,
+						_owner_player,
+						profile.attack_damage,
+						profile.attack_damage_percent_max_hp,
+						profile.attack_knockback,
+						profile.attack_can_knockdown,
+						profile.attack_impact_profile,
+						profile.attack_depth_tolerance
+					)
+				else:
+					pickup_node.global_position = target_land_pos
 
 
 func _apply_hit_impact_recoil() -> void:
@@ -234,8 +292,21 @@ func _start_swing_startup() -> void:
 func _start_swing_active() -> void:
 	if current_profile == null or not current_profile.swing_arc_enabled or _owner_player == null:
 		return
+	if current_profile.grip_mode == HeldItemProfile.GripMode.TWO_HANDS and "velocity" in _owner_player:
+		var lunge_dir: float = _melee_attack.facing_direction if _melee_attack != null else 1.0
+		_owner_player.velocity.x = lunge_dir * 165.0
 	var held: HeldItemComponent = _owner_player.get_node_or_null("Visual/HeldItemComponent") as HeldItemComponent
-	if held == null or held.is_using_pose_driven_grip():
+	if held == null:
+		return
+	var dur: float = current_profile.attack_active if current_profile.override_attack_timing else (_melee_attack.active_duration if _melee_attack != null else 0.12)
+	if held.is_using_pose_driven_grip():
+		_kill_swing_tween()
+		var add_start: float = current_profile.swing_start_angle * 0.30
+		var add_end: float = current_profile.swing_end_angle * 0.40
+		held.set_swing_additive_angle(add_start)
+		_swing_tween = create_tween()
+		if _swing_tween != null:
+			_swing_tween.tween_method(held.set_swing_additive_angle, add_start, add_end, maxf(0.01, dur)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		return
 	var spr: Sprite2D = held.get_item_sprite()
 	if spr == null:
@@ -244,7 +315,6 @@ func _start_swing_active() -> void:
 	var start_rot: float = current_profile.rotation_degrees + current_profile.swing_start_angle
 	var end_rot: float = current_profile.rotation_degrees + current_profile.swing_end_angle
 	spr.rotation_degrees = start_rot
-	var dur: float = current_profile.attack_active if current_profile.override_attack_timing else (_melee_attack.active_duration if _melee_attack != null else 0.12)
 	_swing_tween = create_tween()
 	if _swing_tween != null:
 		_swing_tween.tween_property(spr, "rotation_degrees", end_rot, maxf(0.01, dur)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -297,6 +367,7 @@ func _save_attack_values() -> void:
 		hitbox_size = (_melee_attack.hitbox_shape.shape as RectangleShape2D).size
 	_saved_attack_values = {
 		"damage": _melee_attack.damage,
+		"damage_percent_max_hp": _melee_attack.damage_percent_max_hp,
 		"horizontal_range": _melee_attack.horizontal_range,
 		"depth_tolerance": _melee_attack.depth_tolerance,
 		"startup_duration": _melee_attack.startup_duration,
@@ -336,6 +407,7 @@ func _apply_profile_attack() -> void:
 		return
 	_melee_attack.is_projectile = false
 	_melee_attack.damage = current_profile.attack_damage
+	_melee_attack.damage_percent_max_hp = current_profile.attack_damage_percent_max_hp
 	_melee_attack.horizontal_range = current_profile.attack_range
 	_melee_attack.depth_tolerance = current_profile.attack_depth_tolerance
 	_melee_attack.knockback_force = current_profile.attack_knockback
@@ -378,6 +450,7 @@ func _restore_attack_values() -> void:
 		_has_saved_values = false
 		return
 	_melee_attack.damage = float(_saved_attack_values.get("damage", _melee_attack.damage))
+	_melee_attack.damage_percent_max_hp = float(_saved_attack_values.get("damage_percent_max_hp", 0.0))
 	_melee_attack.horizontal_range = float(_saved_attack_values.get("horizontal_range", _melee_attack.horizontal_range))
 	_melee_attack.depth_tolerance = float(_saved_attack_values.get("depth_tolerance", _melee_attack.depth_tolerance))
 	_melee_attack.startup_duration = float(_saved_attack_values.get("startup_duration", _melee_attack.startup_duration))

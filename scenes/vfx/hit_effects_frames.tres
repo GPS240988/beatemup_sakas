@@ -45,6 +45,204 @@
 [ext_resource type="Texture2D" uid="uid://bn203vecxb782" path="res://assets/sprites/Efeitos/pixelfx/muzzle-pistol.png" id="39_muzzle"]
 [ext_resource type="Texture2D" uid="uid://eu0b1nl5nw1q" path="res://assets/sprites/Efeitos/pixelfx/bullet-impact.png" id="40_impact"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/Efeitos/pixelfx/sword-slash.png" id="41_uslash"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Efeitos/pixelfx/hammer-smash.png" id="42_esmash"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_2"]
+atlas = ExtResource("41_uslash")
+region = Rect2(272, 0, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_3"]
+atlas = ExtResource("41_uslash")
+region = Rect2(408, 0, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_4"]
+atlas = ExtResource("41_uslash")
+region = Rect2(544, 0, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_5"]
+atlas = ExtResource("41_uslash")
+region = Rect2(0, 104, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_6"]
+atlas = ExtResource("41_uslash")
+region = Rect2(136, 104, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_7"]
+atlas = ExtResource("41_uslash")
+region = Rect2(272, 104, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_8"]
+atlas = ExtResource("41_uslash")
+region = Rect2(408, 104, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_9"]
+atlas = ExtResource("41_uslash")
+region = Rect2(544, 104, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_10"]
+atlas = ExtResource("41_uslash")
+region = Rect2(0, 208, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_11"]
+atlas = ExtResource("41_uslash")
+region = Rect2(136, 208, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_12"]
+atlas = ExtResource("41_uslash")
+region = Rect2(272, 208, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_13"]
+atlas = ExtResource("41_uslash")
+region = Rect2(408, 208, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_14"]
+atlas = ExtResource("41_uslash")
+region = Rect2(544, 208, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_15"]
+atlas = ExtResource("41_uslash")
+region = Rect2(0, 312, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_16"]
+atlas = ExtResource("41_uslash")
+region = Rect2(136, 312, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uslash_17"]
+atlas = ExtResource("41_uslash")
+region = Rect2(272, 312, 136, 104)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_7"]
+atlas = ExtResource("42_esmash")
+region = Rect2(208, 112, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_8"]
+atlas = ExtResource("42_esmash")
+region = Rect2(416, 112, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_9"]
+atlas = ExtResource("42_esmash")
+region = Rect2(624, 112, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_10"]
+atlas = ExtResource("42_esmash")
+region = Rect2(832, 112, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_11"]
+atlas = ExtResource("42_esmash")
+region = Rect2(1040, 112, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_12"]
+atlas = ExtResource("42_esmash")
+region = Rect2(0, 224, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_13"]
+atlas = ExtResource("42_esmash")
+region = Rect2(208, 224, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_14"]
+atlas = ExtResource("42_esmash")
+region = Rect2(416, 224, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_15"]
+atlas = ExtResource("42_esmash")
+region = Rect2(624, 224, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_16"]
+atlas = ExtResource("42_esmash")
+region = Rect2(832, 224, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_17"]
+atlas = ExtResource("42_esmash")
+region = Rect2(1040, 224, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_18"]
+atlas = ExtResource("42_esmash")
+region = Rect2(0, 336, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_19"]
+atlas = ExtResource("42_esmash")
+region = Rect2(208, 336, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_20"]
+atlas = ExtResource("42_esmash")
+region = Rect2(416, 336, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_21"]
+atlas = ExtResource("42_esmash")
+region = Rect2(624, 336, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_22"]
+atlas = ExtResource("42_esmash")
+region = Rect2(832, 336, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_23"]
+atlas = ExtResource("42_esmash")
+region = Rect2(1040, 336, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_24"]
+atlas = ExtResource("42_esmash")
+region = Rect2(0, 448, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_25"]
+atlas = ExtResource("42_esmash")
+region = Rect2(208, 448, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_26"]
+atlas = ExtResource("42_esmash")
+region = Rect2(416, 448, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_27"]
+atlas = ExtResource("42_esmash")
+region = Rect2(624, 448, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_28"]
+atlas = ExtResource("42_esmash")
+region = Rect2(832, 448, 208, 112)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_esmash_56"]
+atlas = ExtResource("42_esmash")
+region = Rect2(416, 1008, 208, 112)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_cdxee"]
 atlas = ExtResource("1_exopi")
 region = Rect2(0, 0, 128, 88)
@@ -1569,6 +1767,134 @@ animations = [{
 }],
 "loop": 0,
 "name": &"bullet_impact",
+"speed": 30.0
+}
+, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_12")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_15")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_16")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uslash_17")
+}],
+"loop": false,
+"name": &"umbrella_slash",
+"speed": 30.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_10")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_12")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_15")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_16")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_17")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_18")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_19")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_20")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_21")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_22")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_23")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_24")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_25")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_26")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_27")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_28")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_esmash_56")
+}],
+"loop": false,
+"name": &"extinguisher_smash",
 "speed": 30.0
 }
 ]

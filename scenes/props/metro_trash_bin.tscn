@@ -4,12 +4,13 @@
 [ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_health"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/metro/metro_trash_bin.png" id="3_intact"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/metro/metro_trash_bin_broken.png" id="4_broken"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup_chinelo.tscn" id="5_drop_chinelo"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
-size = Vector2(46, 22)
+size = Vector2(74, 26)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
-size = Vector2(56, 104)
+size = Vector2(86, 140)
 
 [node name="MetroTrashBin" type="StaticBody2D" groups=["damageable", "destructible_props", "destructibles", "props"]]
 y_sort_enabled = true
@@ -18,19 +19,21 @@ collision_mask = 1
 script = ExtResource("1_prop")
 prop_name = "Lixeira Metálica do Metrô"
 max_health = 50.0
+drops_item = true
+drop_item_scene = ExtResource("5_drop_chinelo")
 
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="Shadow" type="Polygon2D" parent="Visual"]
 color = Color(0.04, 0.045, 0.06, 0.45)
-polygon = PackedVector2Array(-26, 0, -18, -6, 0, -8, 18, -6, 26, 0, 18, 6, 0, 8, -18, 6)
+polygon = PackedVector2Array(-38, 0, -26, -7, 0, -9, 26, -7, 38, 0, 26, 7, 0, 9, -26, 7)
 
 [node name="Intact" type="Node2D" parent="Visual"]
 
 [node name="Sprite2D" type="Sprite2D" parent="Visual/Intact"]
 texture_filter = 1
-position = Vector2(0, -49)
-scale = Vector2(0.45, 0.45)
+position = Vector2(0, -93)
+scale = Vector2(0.70, 0.70)
 texture = ExtResource("3_intact")
 
 [node name="Broken" type="Node2D" parent="Visual"]
@@ -38,12 +41,12 @@ visible = false
 
 [node name="Sprite2D" type="Sprite2D" parent="Visual/Broken"]
 texture_filter = 1
-position = Vector2(0, -49)
-scale = Vector2(0.45, 0.45)
+position = Vector2(0, -93)
+scale = Vector2(0.70, 0.70)
 texture = ExtResource("4_broken")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -11)
+position = Vector2(0, -13)
 shape = SubResource("RectangleShape2D_solid")
 
 [node name="Hurtbox" type="Area2D" parent="."]
@@ -52,7 +55,7 @@ collision_mask = 0
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
-position = Vector2(0, -52)
+position = Vector2(0, -50)
 shape = SubResource("RectangleShape2D_hurt")
 
 [node name="HealthComponent" type="Node" parent="."]

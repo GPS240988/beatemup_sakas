@@ -37,6 +37,8 @@ enum GripMode {
 @export_range(0.01, 1.0, 0.01) var attack_active: float = 0.12
 @export_range(0.0, 1.0, 0.01) var attack_recovery: float = 0.22
 @export_range(0.0, 200.0, 1.0) var attack_damage: float = 20.0
+## Se > 0.0, causa dano igual a esta fração da vida máxima do alvo (ex: 0.5 = metade da vida).
+@export_range(0.0, 1.0, 0.05) var attack_damage_percent_max_hp: float = 0.0
 @export_range(20.0, 500.0, 1.0) var attack_range: float = 90.0
 @export_range(8.0, 100.0, 1.0) var attack_depth_tolerance: float = 28.0
 @export_range(20.0, 180.0, 1.0) var attack_hitbox_height: float = 70.0
@@ -50,6 +52,8 @@ enum GripMode {
 @export var attack_can_hit_props: bool = true
 @export var attack_check_obstacles: bool = true
 @export_flags_2d_physics var attack_obstacle_collision_mask: int = 2
+## Se verdadeiro, o item é arremessado voando ao atacar e se deposita no chão após o impacto/alcance.
+@export var throws_on_attack: bool = false
 
 @export_group("Durabilidade")
 ## Número de acertos confirmados antes de quebrar. -1 = indestrutível.

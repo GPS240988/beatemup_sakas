@@ -157,8 +157,8 @@ func _run_tests() -> void:
 	_assert(anim_sprite.animation == &"hold_attack_2h", "3. Ataque pesado 2H seleciona hold_attack_2h")
 	while player.melee_attack.is_attacking:
 		await create_timer(0.04).timeout
-	_assert(is_equal_approx(hp0 - enemy.health_component.current_health, 18.0), "3. Ataque 2H causa 18 de dano e consome durabilidade")
-	_assert(combat.current_durability == 1, "3. Durabilidade do extintor reduz de 2 para 1")
+	_assert(is_equal_approx(hp0 - enemy.health_component.current_health, 24.0), "3. Ataque 2H causa 24 de dano e consome durabilidade")
+	_assert(combat.current_durability == 5, "3. Durabilidade do extintor reduz de 6 para 5")
 
 	# 4. Voadora oculta item/overlays e Fall derruba item no chão
 	player.set_physics_process(false)

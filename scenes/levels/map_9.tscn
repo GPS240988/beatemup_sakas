@@ -92,13 +92,13 @@ y_sort_enabled = true
 position = Vector2(275, 506)
 
 [node name="MetroUmbrellaPickup" parent="World/Props/StaticProps" instance=ExtResource("13_umbrella_pickup")]
-position = Vector2(580, 514)
+position = Vector2(1592, 512)
 
 [node name="Destructibles" type="Node2D" parent="World/Props"]
 y_sort_enabled = true
 
 [node name="MetroTrashBin" parent="World/Props/Destructibles" instance=ExtResource("15_trash_bin")]
-position = Vector2(380, 498)
+position = Vector2(760, 524)
 
 [node name="Actors" type="Node2D" parent="World"]
 y_sort_enabled = true

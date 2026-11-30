@@ -1,0 +1,35 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/held_item_pickup.gd" id="1_pickup_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Itens/chinelo.png" id="2_chinelo_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pickup"]
+size = Vector2(110, 64)
+
+[node name="ChineloPickup" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_pickup_script")
+item_profile_path = "res://resources/items/held_item_profiles/chinelo.tres"
+ground_scale = Vector2(0.50, 0.50)
+ground_rotation_degrees = 0.0
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Shadow" type="Polygon2D" parent="Visual"]
+color = Color(0.05, 0.06, 0.1, 0.45)
+polygon = PackedVector2Array(-42, 0, -28, -8, 0, -10, 28, -8, 42, 0, 28, 8, 0, 10, -28, 8)
+
+[node name="Sprite2D" type="Sprite2D" parent="Visual"]
+texture_filter = 1
+position = Vector2(0, -22)
+scale = Vector2(0.50, 0.50)
+texture = ExtResource("2_chinelo_tex")
+
+[node name="PickupArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PickupArea"]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_pickup")

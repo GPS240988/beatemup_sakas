@@ -4,25 +4,25 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/Itens/metro_umbrella.png" id="2_umbrella_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pickup"]
-size = Vector2(96, 56)
+size = Vector2(72, 96)
 
 [node name="MetroUmbrellaPickup" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1_pickup_script")
 item_profile_path = "res://resources/items/held_item_profiles/metro_umbrella.tres"
 ground_scale = Vector2(0.36, 0.36)
-ground_rotation_degrees = 82.0
+ground_rotation_degrees = -6.0
 
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="Shadow" type="Polygon2D" parent="Visual"]
 color = Color(0.05, 0.06, 0.1, 0.45)
-polygon = PackedVector2Array(-44, 0, -28, -5, 0, -7, 28, -5, 44, 0, 28, 5, 0, 7, -28, 5)
+polygon = PackedVector2Array(-18, 0, -10, -4, 0, -5, 10, -4, 18, 0, 10, 4, 0, 5, -10, 4)
 
 [node name="Sprite2D" type="Sprite2D" parent="Visual"]
 texture_filter = 1
-position = Vector2(0, -14)
-rotation = 1.43117
+position = Vector2(0, -46)
+rotation = -0.10472
 scale = Vector2(0.36, 0.36)
 texture = ExtResource("2_umbrella_tex")
 
@@ -32,5 +32,5 @@ collision_mask = 1
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PickupArea"]
-position = Vector2(0, -14)
+position = Vector2(0, -44)
 shape = SubResource("RectangleShape2D_pickup")

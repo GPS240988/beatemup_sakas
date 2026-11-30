@@ -62,7 +62,7 @@ func _test_hero_with_items(hero_id: String) -> void:
 	var held := player.get_node_or_null("Visual/HeldItemComponent") as HeldItemComponent
 	var combat := player.get_node_or_null("HeldItemCombatComponent") as HeldItemCombatComponent
 	_assert(held != null and held.is_holding_item(&"metro_umbrella"), "%s: Guarda-chuva equipado no HeldItemComponent" % hero_id)
-	_assert(combat != null and combat.current_durability == 3, "%s: Durabilidade inicial do guarda-chuva = 3" % hero_id)
+	_assert(combat != null and combat.current_durability == 9, "%s: Durabilidade inicial do guarda-chuva = 9" % hero_id)
 
 	# 4. Offsets relativos ao socket sem alterar socket anatômico do herói
 	var expected_socket: Vector2 = player.hero_data.hand_socket_offset
@@ -78,9 +78,9 @@ func _test_hero_with_items(hero_id: String) -> void:
 		await create_timer(0.04).timeout
 	await create_timer(0.15).timeout
 	await physics_frame
-	_assert(combat.current_durability == 3, "%s: Golpe no vazio não consome durabilidade" % hero_id)
+	_assert(combat.current_durability == 9, "%s: Golpe no vazio não consome durabilidade" % hero_id)
 
-	# 5 & 6. Ataque com guarda-chuva acerta inimigo (12 de dano) e reduz durabilidade
+	# 5 & 6. Ataque com guarda-chuva acerta inimigo (15 de dano) e reduz durabilidade
 	player.facing_direction = 1.0
 	if player.visual_root != null:
 		player.visual_root.scale.x = 1.0
@@ -89,8 +89,8 @@ func _test_hero_with_items(hero_id: String) -> void:
 	player._execute_combo_attack(0)
 	while player.melee_attack.is_attacking:
 		await create_timer(0.04).timeout
-	_assert(is_equal_approx(e_hp0 - enemy.health_component.current_health, 12.0), "%s: Guarda-chuva causa 12 de dano via HeldItemCombatComponent" % hero_id)
-	_assert(combat.current_durability == 2, "%s: Durabilidade decrementa somente no acerto confirmado (3->2)" % hero_id)
+	_assert(is_equal_approx(e_hp0 - enemy.health_component.current_health, 15.0), "%s: Guarda-chuva causa 15 de dano via HeldItemCombatComponent" % hero_id)
+	_assert(combat.current_durability == 8, "%s: Durabilidade decrementa somente no acerto confirmado (9->8)" % hero_id)
 
 	# 8. Drop no knockdown + 9. Recoleta preservando durabilidade
 	player.state_changed.emit("Fall")
@@ -108,41 +108,45 @@ func _test_hero_with_items(hero_id: String) -> void:
 		dropped_umbrella._on_body_entered(player)
 		dropped_umbrella.get_hint_button().pressed.emit()
 		await process_frame
-		_assert(held.is_holding_item(&"metro_umbrella") and combat.current_durability == 2, "%s: Recoleta via botão Mobile preserva durabilidade restante (2)" % hero_id)
+		_assert(held.is_holding_item(&"metro_umbrella") and combat.current_durability == 8, "%s: Recoleta via botão Mobile preserva durabilidade restante (8)" % hero_id)
 
-	# 7. Quebra ao atingir 0 de durabilidade (2 acertos restantes -> quebra no 3º acerto total)
-	for hit_i in range(2):
+	# 7. Quebra ao atingir 0 de durabilidade (8 acertos restantes -> quebra no 9º acerto total)
+	for hit_i in range(8):
 		enemy.position = Vector2(375.0, 500.0)
+		enemy.health_component.current_health = enemy.health_component.max_health
 		enemy.current_state = EnemyAI.State.IDLE
 		player._execute_combo_attack(0)
 		while player.melee_attack.is_attacking:
 			await create_timer(0.04).timeout
-	_assert(not held.is_holding_item(&"metro_umbrella"), "%s: Guarda-chuva quebra e é removido após 3 acertos confirmados" % hero_id)
+	_assert(not held.is_holding_item(&"metro_umbrella"), "%s: Guarda-chuva quebra e é removido após 9 acertos confirmados" % hero_id)
 
-	# Testa Extintor portátil (18 de dano, 2 acertos, quebra)
+	# Testa Extintor portátil (24 de dano, 6 acertos, quebra)
 	var ext := ext_scene.instantiate() as HeldItemPickup
 	ext.position = player.global_position
 	arena.add_child(ext)
 	await process_frame
 	ext._on_body_entered(player)
 	_assert(player._try_interact_with_nearby() and held.is_holding_item(&"metro_fire_extinguisher"), "%s: Extintor portátil coletado e equipado" % hero_id)
-	_assert(combat.current_durability == 2, "%s: Durabilidade inicial do extintor = 2" % hero_id)
+	_assert(combat.current_durability == 6, "%s: Durabilidade inicial do extintor = 6" % hero_id)
 
 	enemy.position = Vector2(370.0, 500.0)
+	enemy.health_component.current_health = enemy.health_component.max_health
 	enemy.current_state = EnemyAI.State.IDLE
 	var e_hp1: float = enemy.health_component.current_health
 	player._execute_combo_attack(0)
 	while player.melee_attack.is_attacking:
 		await create_timer(0.04).timeout
-	_assert(is_equal_approx(e_hp1 - enemy.health_component.current_health, 18.0), "%s: Extintor causa 18 de dano via HeldItemCombatComponent" % hero_id)
-	_assert(combat.current_durability == 1, "%s: Durabilidade do extintor reduz para 1" % hero_id)
+	_assert(is_equal_approx(e_hp1 - enemy.health_component.current_health, 24.0), "%s: Extintor causa 24 de dano via HeldItemCombatComponent" % hero_id)
+	_assert(combat.current_durability == 5, "%s: Durabilidade do extintor reduz para 5" % hero_id)
 
-	enemy.position = Vector2(370.0, 500.0)
-	enemy.current_state = EnemyAI.State.IDLE
-	player._execute_combo_attack(0)
-	while player.melee_attack.is_attacking:
-		await create_timer(0.04).timeout
-	_assert(not held.is_holding_item(&"metro_fire_extinguisher"), "%s: Extintor quebra e é removido após 2 acertos confirmados" % hero_id)
+	for hit_i in range(5):
+		enemy.position = Vector2(370.0, 500.0)
+		enemy.health_component.current_health = enemy.health_component.max_health
+		enemy.current_state = EnemyAI.State.IDLE
+		player._execute_combo_attack(0)
+		while player.melee_attack.is_attacking:
+			await create_timer(0.04).timeout
+	_assert(not held.is_holding_item(&"metro_fire_extinguisher"), "%s: Extintor quebra e é removido após 6 acertos confirmados" % hero_id)
 
 	arena.queue_free()
 	await process_frame
@@ -155,8 +159,8 @@ func _run_tests() -> void:
 	_assert(p_umbrella != null and p_umbrella.is_valid(), "1. Perfil metro_umbrella.tres existe e é válido")
 	_assert(p_ext != null and p_ext.is_valid(), "1. Perfil metro_fire_extinguisher.tres existe e é válido")
 	if p_umbrella != null and p_ext != null:
-		_assert(is_equal_approx(p_umbrella.attack_damage, 12.0) and is_equal_approx(p_umbrella.attack_range, 106.0) and p_umbrella.max_durability == 3, "1. Parâmetros do guarda-chuva conferem (12 dmg, 106 range, dur 3)")
-		_assert(is_equal_approx(p_ext.attack_damage, 18.0) and is_equal_approx(p_ext.attack_range, 94.0) and p_ext.max_durability == 2 and p_ext.attack_knockback > p_umbrella.attack_knockback, "1. Parâmetros do extintor conferem (18 dmg, 94 range, dur 2, knockback superior)")
+		_assert(is_equal_approx(p_umbrella.attack_damage, 15.0) and is_equal_approx(p_umbrella.attack_range, 136.0) and p_umbrella.max_durability == 9, "1. Parâmetros do guarda-chuva conferem (15 dmg, 136 range, dur 9)")
+		_assert(is_equal_approx(p_ext.attack_damage, 24.0) and is_equal_approx(p_ext.attack_range, 154.0) and p_ext.max_durability == 6 and p_ext.attack_knockback > p_umbrella.attack_knockback, "1. Parâmetros do extintor conferem (24 dmg, 154 range, dur 6, knockback superior)")
 
 	# 2. Carregamento dos assets
 	_assert(load("res://assets/sprites/Itens/metro_umbrella.png") != null, "2. Asset metro_umbrella.png carrega")
@@ -193,6 +197,62 @@ func _run_tests() -> void:
 	_assert(preacher_count == 3 and enemies_node.get_child_count() == 3, "10. Map 9 contém apenas Pregadores da Plataforma como inimigos (zero jogadores de magic)")
 	var exit_area := map9.get_node_or_null("ExitArea") as Area2D
 	_assert(exit_area != null and not exit_area.monitoring, "10. ExitArea do Map 9 preserva bloqueio até fim do combate")
+
+	# 11. Lixeira dropa Chinelo (Havaianas de Pau) ao ser destruída e tira metade da vida do inimigo
+	var p_chinelo := load("res://resources/items/held_item_profiles/chinelo.tres") as HeldItemProfile
+	_assert(p_chinelo != null and p_chinelo.is_valid() and is_equal_approx(p_chinelo.attack_damage_percent_max_hp, 0.5), "11. Perfil chinelo.tres válido com dano de 50% da vida máxima")
+	var trash := map9.get_node_or_null("World/Props/Destructibles/MetroTrashBin") as DestructibleProp
+	_assert(trash != null and trash.drops_item and trash.drop_item_scene != null, "11. Lixeira configurada para dropar item ao quebrar")
+	if trash != null:
+		trash.take_damage(999.0)
+		await process_frame
+		var dropped_chinelo: HeldItemPickup = null
+		for ch in trash.get_parent().get_children():
+			if ch is HeldItemPickup and ch.item_profile_path.ends_with("chinelo.tres"):
+				dropped_chinelo = ch as HeldItemPickup
+				break
+		_assert(dropped_chinelo != null, "11. Chinelo dropado na cena ao destruir o lixo")
+		var map9_player := map9.get_node_or_null("World/Actors/Player") as PlayerController
+		var map9_enemy := map9.get_node_or_null("World/Actors/Enemies/PreacherEnemy_01") as PreacherEnemy
+		_assert(map9_player != null and map9_enemy != null, "11. Player e PreacherEnemy_01 presentes no Map 9")
+		if map9_player != null and map9_enemy != null and dropped_chinelo != null:
+			dropped_chinelo.global_position = map9_player.global_position
+			dropped_chinelo._on_body_entered(map9_player)
+			_assert(map9_player._try_interact_with_nearby(), "11. Coleta do Chinelo dropado via interação")
+			await process_frame
+			var held_m9 := map9_player.get_node_or_null("Visual/HeldItemComponent") as HeldItemComponent
+			var combat_m9 := map9_player.get_node_or_null("HeldItemCombatComponent") as HeldItemCombatComponent
+			_assert(held_m9 != null and held_m9.is_holding_item(&"chinelo") and combat_m9 != null, "11. Chinelo equipado via HeldItemComponent e HeldItemCombatComponent")
+			if held_m9 != null and combat_m9 != null:
+				map9_enemy.global_position = map9_player.global_position + Vector2(60.0, 0.0)
+				map9_enemy.set_physics_process(false)
+				var max_hp: float = map9_enemy.health_component.max_health
+				var hp_before: float = map9_enemy.health_component.current_health
+				map9_player.facing_direction = 1.0
+				if map9_player.visual_root != null:
+					map9_player.visual_root.scale.x = 1.0
+				map9_player._execute_combo_attack(0)
+				while map9_player.melee_attack.is_attacking:
+					await create_timer(0.04).timeout
+				_assert(is_equal_approx(hp_before - map9_enemy.health_component.current_health, max_hp * 0.5), "11. Chinelo tira exatamente metade da vida do inimigo (%.1f)" % (max_hp * 0.5))
+				_assert(not held_m9.is_holding_item(&"chinelo"), "11. Chinelo sai voando da mão ao atacar com J")
+				await create_timer(0.28).timeout
+				var chinelo_on_floor: HeldItemPickup = null
+				for ch in map9.get_node_or_null("World/Actors").get_children():
+					if ch is HeldItemPickup and ch.item_profile_path.ends_with("chinelo.tres"):
+						chinelo_on_floor = ch as HeldItemPickup
+						break
+				if chinelo_on_floor == null:
+					for ch in map9.get_node_or_null("World").get_children():
+						if ch is HeldItemPickup and ch.item_profile_path.ends_with("chinelo.tres"):
+							chinelo_on_floor = ch as HeldItemPickup
+							break
+				if chinelo_on_floor == null:
+					for ch in map9.get_children():
+						if ch is HeldItemPickup and ch.item_profile_path.ends_with("chinelo.tres"):
+							chinelo_on_floor = ch as HeldItemPickup
+							break
+				_assert(chinelo_on_floor != null, "11. Chinelo após atingir o inimigo permanece no chão como pickup")
 
 	map9.queue_free()
 	await process_frame

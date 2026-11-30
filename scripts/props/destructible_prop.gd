@@ -53,6 +53,7 @@ var current_health: float = 50.0
 var is_broken: bool = false
 var is_destroyed: bool = false
 var last_impact_position: Vector2 = Vector2.ZERO
+var _interact_blink_tween: Tween = null
 
 @onready var visual_root: Node2D = get_node_or_null("Visual") as Node2D
 @onready var visual_intact: Node2D = get_node_or_null("Visual/Intact") as Node2D
@@ -83,6 +84,9 @@ func _ready() -> void:
 		hurtbox.collision_mask = 0
 		hurtbox.monitoring = false
 		hurtbox.monitorable = true
+
+	if is_destructible and drops_item and visual_intact != null:
+		_start_interact_blink()
 
 	if nav_obstacle != null:
 		nav_obstacle.avoidance_enabled = true
@@ -277,6 +281,7 @@ func destroy_prop() -> void:
 		nav_obstacle.avoidance_enabled = false
 
 	# 4. Aciona efeitos e sons desacoplados
+	_stop_interact_blink()
 	_play_destruction_effect()
 
 	# 5. Dropar itens configurados
@@ -563,3 +568,21 @@ func get_impact_point(hitbox_global_pos: Vector2, attacker_facing: float = 1.0) 
 		return to_global(Vector2(clamped_x, clamped_y))
 
 	return global_position + Vector2(0.0, -80.0)
+
+
+func _start_interact_blink() -> void:
+	_stop_interact_blink()
+	if visual_intact == null:
+		return
+	_interact_blink_tween = create_tween().set_loops()
+	if _interact_blink_tween != null:
+		_interact_blink_tween.tween_property(visual_intact, "modulate", Color(1.45, 1.35, 0.85, 1.0), 0.42).from(Color.WHITE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_interact_blink_tween.tween_property(visual_intact, "modulate", Color.WHITE, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _stop_interact_blink() -> void:
+	if _interact_blink_tween != null and _interact_blink_tween.is_valid():
+		_interact_blink_tween.kill()
+	_interact_blink_tween = null
+	if visual_intact != null and is_instance_valid(visual_intact):
+		visual_intact.modulate = Color.WHITE
