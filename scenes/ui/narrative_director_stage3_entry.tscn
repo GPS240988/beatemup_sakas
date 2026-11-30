@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/narrative_director_stage2_happen.tscn" id="1_base_director"]
+[ext_resource type="Script" path="res://scripts/events/narrative_director_stage3_entry.gd" id="2_stage3_director"]
+
+[node name="NarrativeDirector" instance=ExtResource("1_base_director")]
+script = ExtResource("2_stage3_director")

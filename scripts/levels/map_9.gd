@@ -5,12 +5,20 @@ extends BaseLevel
 ## e saída pela escadaria pública rumo ao mezanino do Map 10.
 
 const STAGE3_ENTRY_SEQUENCE_PATH: String = "res://resources/story/story_phase3_1_entry.tres"
-const STAGE3_NARRATIVE_DIRECTOR_PATH: String = "res://scenes/ui/narrative_director_stage2_happen.tscn"
+const STAGE3_NARRATIVE_DIRECTOR_PATH: String = "res://scenes/ui/narrative_director_stage3_entry.tscn"
 const PREACHER_ENEMY_SCENE: PackedScene = preload("res://scenes/actors/enemies/preacher_enemy.tscn")
 const ARCADE_FONT: FontFile = preload("res://assets/fonts/arcade_bold.ttf")
 
+const PREACHER_INTRO_ZOOM: Vector2 = Vector2(1.34, 1.34)
+const PREACHER_INTRO_PAN_DURATION: float = 0.68
+const PREACHER_INTRO_RETURN_DURATION: float = 0.78
+const PREACHER_INTRO_LINE_DURATION: float = 4.75
+const PREACHER_INTRO_FOCUS_Y_OFFSET: float = 150.0
+const PREACHER_INTRO_LINE_INDEXES: Array[int] = [0, 4, 6]
+
 var _opening_flow_pending: bool = false
 var _opening_tree_was_paused: bool = false
+var _opening_camera_smoothing_was_enabled: bool = true
 
 
 func _ready() -> void:
@@ -31,9 +39,31 @@ func _ready() -> void:
 	_configure_station_from_texture()
 	_setup_station_signage()
 	super._ready()
+	_suppress_map9_exit_guidance_hud()
+	_orient_initial_preachers_toward_player()
 
 	if hud != null and hud.label_level_name != null:
 		hud.label_level_name.text = "FASE 3-1 · ESTAÇÃO VILA PRUDENTE — A ENTRADA"
+
+
+## Os três pregadores começam voltados para o jogador, que entra pelo lado esquerdo.
+func _orient_initial_preachers_toward_player() -> void:
+	var player: Node2D = get_node_or_null("World/Actors/Player") as Node2D
+	var enemies_root: Node = get_node_or_null("World/Actors/Enemies")
+	if player == null or enemies_root == null:
+		return
+
+	for enemy_node in enemies_root.get_children():
+		if enemy_node is PreacherEnemy:
+			var preacher: PreacherEnemy = enemy_node as PreacherEnemy
+			preacher.call("_update_facing", player.global_position.x)
+
+
+## Map 9 não exibe indicador de rota; a saída continua funcional após limpar o combate.
+func _suppress_map9_exit_guidance_hud() -> void:
+	if siga_indicator != null:
+		siga_indicator.queue_free()
+		siga_indicator = null
 
 
 func _check_and_trigger_opening_narrative() -> bool:
@@ -77,10 +107,110 @@ func _on_stage3_entry_narrative_finished(_sequence_id: String = "") -> void:
 	if not _opening_flow_pending:
 		return
 	_opening_flow_pending = false
+	if camera != null:
+		_opening_camera_smoothing_was_enabled = camera.position_smoothing_enabled
+	_run_preacher_intro_cinematic()
+
+
+func _run_preacher_intro_cinematic() -> void:
+	var tree: SceneTree = get_tree()
+	var enemies_root: Node = get_node_or_null("World/Actors/Enemies")
+	if tree == null or camera == null or enemies_root == null:
+		_finish_preacher_intro_cinematic()
+		return
+
+	var preachers: Array[PreacherEnemy] = []
+	for enemy_node in enemies_root.get_children():
+		if enemy_node is PreacherEnemy:
+			preachers.append(enemy_node as PreacherEnemy)
+
+	if preachers.is_empty():
+		_finish_preacher_intro_cinematic()
+		return
+
+	var original_camera_position: Vector2 = camera.global_position
+	var original_camera_zoom: Vector2 = camera.zoom
+	camera.position_smoothing_enabled = false
+
+	var intro_count: int = mini(preachers.size(), PREACHER_INTRO_LINE_INDEXES.size())
+	for index in range(intro_count):
+		var preacher: PreacherEnemy = preachers[index]
+		if not is_instance_valid(preacher):
+			continue
+
+		var focus_position: Vector2 = _get_preacher_camera_focus(preacher)
+		await _tween_preacher_camera(focus_position, PREACHER_INTRO_ZOOM, PREACHER_INTRO_PAN_DURATION)
+		if not is_instance_valid(preacher):
+			continue
+
+		var dialogue_line: String = _get_preacher_intro_line(PREACHER_INTRO_LINE_INDEXES[index])
+		if dialogue_line.is_empty():
+			continue
+
+		preacher.call("_show_speech_bubble", dialogue_line, PREACHER_INTRO_LINE_DURATION)
+		await tree.create_timer(PREACHER_INTRO_LINE_DURATION, true, false, true).timeout
+		if is_instance_valid(preacher):
+			preacher.call("_clear_speech_bubble")
+
+	if camera != null and is_instance_valid(camera):
+		await _tween_preacher_camera(original_camera_position, original_camera_zoom, PREACHER_INTRO_RETURN_DURATION)
+
+	_finish_preacher_intro_cinematic()
+
+
+func _get_preacher_intro_line(line_index: int) -> String:
+	var dialogue_lines: Array[String] = PreacherEnemy.PREACH_COMBAT_LINES
+	if dialogue_lines.is_empty():
+		return ""
+	return dialogue_lines[wrapi(line_index, 0, dialogue_lines.size())]
+
+
+func _get_preacher_camera_focus(preacher: PreacherEnemy) -> Vector2:
+	var map_size: Vector2 = Vector2(2048.0, 704.0)
+	var far_background: Sprite2D = get_node_or_null("Background/Far") as Sprite2D
+	if far_background != null and far_background.texture != null:
+		map_size = far_background.texture.get_size()
+
+	var viewport_half_size: Vector2 = get_viewport_rect().size * 0.5 / PREACHER_INTRO_ZOOM
+	var min_x: float = viewport_half_size.x
+	var max_x: float = maxf(min_x, map_size.x - viewport_half_size.x)
+	var min_y: float = viewport_half_size.y
+	var max_y: float = maxf(min_y, map_size.y - viewport_half_size.y)
+	var focus_x: float = clampf(preacher.global_position.x, min_x, max_x)
+	var focus_y: float = clampf(preacher.global_position.y - PREACHER_INTRO_FOCUS_Y_OFFSET, min_y, max_y)
+	return Vector2(focus_x, focus_y)
+
+
+func _tween_preacher_camera(target_position: Vector2, target_zoom: Vector2, duration: float) -> void:
+	if camera == null:
+		return
+	var camera_tween: Tween = create_tween()
+	camera_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	camera_tween.set_trans(Tween.TRANS_QUAD)
+	camera_tween.set_ease(Tween.EASE_IN_OUT)
+	camera_tween.tween_property(camera, "global_position", target_position, duration)
+	camera_tween.parallel().tween_property(camera, "zoom", target_zoom, duration)
+	await camera_tween.finished
+
+
+func _finish_preacher_intro_cinematic() -> void:
+	if camera != null:
+		camera.position_smoothing_enabled = _opening_camera_smoothing_was_enabled
+	_flush_stage3_intro_inputs()
 	var tree: SceneTree = get_tree()
 	if tree != null:
 		tree.paused = _opening_tree_was_paused
 	_setup_level_bgm()
+
+
+func _flush_stage3_intro_inputs() -> void:
+	_flush_combat_inputs()
+	var actions_to_release: Array[StringName] = [
+		&"ui_accept", &"ui_cancel", &"ui_select", &"restart", &"pause"
+	]
+	for action: StringName in actions_to_release:
+		if InputMap.has_action(action) and Input.is_action_pressed(action):
+			Input.action_release(action)
 
 
 func _configure_station_from_texture() -> void:
@@ -170,17 +300,6 @@ func _setup_station_signage() -> void:
 		Color(0.75, 0.88, 0.95, 1.0)
 	))
 
-	# Sinalização de circulação pública indicando o acesso ao mezanino (escadaria à direita)
-	signage_root.add_child(_create_metro_sign(
-		"MezzanineDirectionSign",
-		Vector2(1802.0, 260.0),
-		Vector2(188.0, 44.0),
-		"MEZANINO · ACESSO ↗",
-		"",
-		Color(0.0, 0.40, 0.30, 0.95),
-		Color(0.95, 0.98, 0.96, 1.0)
-	))
-
 
 func _create_metro_sign(
 	sign_name: String,
@@ -246,18 +365,11 @@ func _create_metro_sign(
 
 
 func _advance_to_next_map() -> void:
-	if siga_indicator != null:
-		siga_indicator.deactivate()
 	_clear_pending_reinforcements()
 
 	var session = _get_game_session()
 	if session != null and session.has_method("clear_player_progression"):
 		session.clear_player_progression()
-
-	if hud != null and hud.banner_panel != null and hud.banner_label != null:
-		hud.banner_panel.visible = true
-		hud.banner_label.text = "ACESSO AO MEZANINO LIBERADO!\n(MAP 10 EM DESENVOLVIMENTO)"
-		hud.banner_label.modulate = Color(0.35, 0.95, 0.78)
 
 	await get_tree().create_timer(1.8).timeout
 	_safe_change_scene("res://scenes/ui/map_menu.tscn")

@@ -1,10 +1,9 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/map_9.gd" id="1_map9_script"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/maps/fase3/Fase3-1.webp" id="2_map9_bg"]
 [ext_resource type="PackedScene" path="res://scenes/actors/player/player.tscn" id="3_player_scene"]
 [ext_resource type="Script" path="res://scripts/combat/combat_director.gd" id="4_combat_director"]
-[ext_resource type="PackedScene" path="res://scenes/ui/siga_indicator.tscn" id="5_siga_scene"]
 [ext_resource type="PackedScene" path="res://scenes/ui/prototype_hud.tscn" id="6_hud_scene"]
 [ext_resource type="NavigationPolygon" path="res://scenes/levels/map_9_navpoly.tres" id="7_navpoly"]
 [ext_resource type="Script" path="res://scripts/spawning/spawn_director.gd" id="8_spawn_director"]
@@ -167,6 +166,5 @@ position = Vector2(1940, 590)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitArea"]
 shape = SubResource("RectangleShape2D_exit")
 
-[node name="SigaIndicator" parent="." instance=ExtResource("5_siga_scene")]
 
 [node name="PrototypeHud" parent="." instance=ExtResource("6_hud_scene")]
