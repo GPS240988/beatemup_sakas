@@ -6,6 +6,7 @@ extends BaseLevel
 
 const STAGE3_ENTRY_SEQUENCE_PATH: String = "res://resources/story/story_phase3_1_entry.tres"
 const STAGE3_NARRATIVE_DIRECTOR_PATH: String = "res://scenes/ui/narrative_director_stage3_entry.tscn"
+const PREACHER_INTRO_AUDIO_PATH: String = "res://assets/audio/sfx/pastorculto.mp3"
 const PREACHER_ENEMY_SCENE: PackedScene = preload("res://scenes/actors/enemies/preacher_enemy.tscn")
 const ARCADE_FONT: FontFile = preload("res://assets/fonts/arcade_bold.ttf")
 
@@ -19,6 +20,7 @@ const PREACHER_INTRO_LINE_INDEXES: Array[int] = [0, 4, 6]
 var _opening_flow_pending: bool = false
 var _opening_tree_was_paused: bool = false
 var _opening_camera_smoothing_was_enabled: bool = true
+var _preacher_intro_audio_player: AudioStreamPlayer = null
 
 
 func _ready() -> void:
@@ -132,6 +134,8 @@ func _run_preacher_intro_cinematic() -> void:
 	var original_camera_zoom: Vector2 = camera.zoom
 	camera.position_smoothing_enabled = false
 
+	_start_preacher_intro_audio()
+
 	var intro_count: int = mini(preachers.size(), PREACHER_INTRO_LINE_INDEXES.size())
 	for index in range(intro_count):
 		var preacher: PreacherEnemy = preachers[index]
@@ -194,6 +198,7 @@ func _tween_preacher_camera(target_position: Vector2, target_zoom: Vector2, dura
 
 
 func _finish_preacher_intro_cinematic() -> void:
+	_stop_preacher_intro_audio()
 	if camera != null:
 		camera.position_smoothing_enabled = _opening_camera_smoothing_was_enabled
 	_flush_stage3_intro_inputs()
@@ -201,6 +206,29 @@ func _finish_preacher_intro_cinematic() -> void:
 	if tree != null:
 		tree.paused = _opening_tree_was_paused
 	_setup_level_bgm()
+
+
+func _start_preacher_intro_audio() -> void:
+	_stop_preacher_intro_audio()
+	if not ResourceLoader.exists(PREACHER_INTRO_AUDIO_PATH):
+		return
+	var stream: AudioStream = load(PREACHER_INTRO_AUDIO_PATH) as AudioStream
+	if stream == null:
+		return
+	_preacher_intro_audio_player = AudioStreamPlayer.new()
+	_preacher_intro_audio_player.name = "PreacherIntroAudioPlayer"
+	_preacher_intro_audio_player.stream = stream
+	_preacher_intro_audio_player.bus = "SFX" if AudioServer.get_bus_index("SFX") != -1 else "Master"
+	_preacher_intro_audio_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_preacher_intro_audio_player)
+	_preacher_intro_audio_player.play()
+
+
+func _stop_preacher_intro_audio() -> void:
+	if _preacher_intro_audio_player != null and is_instance_valid(_preacher_intro_audio_player):
+		_preacher_intro_audio_player.stop()
+		_preacher_intro_audio_player.queue_free()
+	_preacher_intro_audio_player = null
 
 
 func _flush_stage3_intro_inputs() -> void:

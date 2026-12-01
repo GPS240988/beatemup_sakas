@@ -219,10 +219,10 @@ func _apply_profile_to_enemy(enemy: CharacterBody2D) -> void:
 			if diff_id == "dificil":
 				global_aggression_mult = 1.25
 			elif diff_id == "facil":
-				# Menor prontidão ofensiva e aviso mais longo para ampliar a reação.
-				global_aggression_mult = 0.75
-				global_telegraph_mult = 1.20
-				global_recovery_mult = 1.25
+				# Modo Fácil acessível para iniciantes: menos pressão, aviso longo e maior janela de punição.
+				global_aggression_mult = 0.50
+				global_telegraph_mult = 1.50
+				global_recovery_mult = 1.50
 
 	if enemy.get("attack_windup_seconds") != null:
 		var windup_speed: float = 1.15 if global_aggression_mult > 1.0 else 1.0

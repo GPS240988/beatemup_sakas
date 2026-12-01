@@ -24,8 +24,6 @@ func _show_current_text_block(ev: Resource) -> void:
 			_speaker_label.custom_minimum_size = Vector2(0.0, 88.0)
 	if _dialogue_label != null:
 		var dialogue_settings: LabelSettings = MAP9_STANDARD_DIALOGUE_BOX.create_dialogue_settings(is_mobile)
-		dialogue_settings.font_size = 26 if is_mobile else 24
-		dialogue_settings.line_spacing = 8
 		_dialogue_label.label_settings = dialogue_settings
 		_dialogue_label.add_theme_font_size_override("font_size", dialogue_settings.font_size)
 

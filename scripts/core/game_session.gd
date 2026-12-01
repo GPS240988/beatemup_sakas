@@ -115,8 +115,8 @@ const DIFFICULTIES: Dictionary = {
 	"facil": {
 		"name": "Fácil",
 		"description": "Mais tempo para aprender e reagir",
-		"enemy_health_mult": 0.75,
-		"enemy_damage_mult": 0.65
+		"enemy_health_mult": 0.55,
+		"enemy_damage_mult": 0.40
 	},
 	"normal": {
 		"name": "Normal",

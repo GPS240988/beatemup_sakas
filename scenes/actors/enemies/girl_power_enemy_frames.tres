@@ -1,0 +1,78 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_idle_00.png" id="1_idle_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_idle_01.png" id="2_idle_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_walk_00.png" id="3_walk_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_walk_01.png" id="4_walk_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_walk_02.png" id="5_walk_02"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_walk_03.png" id="6_walk_03"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_guard_00.png" id="7_guard_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_attack_00.png" id="8_attack_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_attack_01.png" id="9_attack_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_attack_02.png" id="10_attack_02"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_attack_03.png" id="11_attack_03"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_attack_04.png" id="12_attack_04"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_hurt_00.png" id="13_hurt_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_hurt_01.png" id="14_hurt_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_fall_03.png" id="15_fall_03"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power/frames/girl_power_death_00.png" id="16_death_00"]
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("16_death_00")}],
+"loop": false,
+"name": &"death",
+"speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("16_death_00")}],
+"loop": true,
+"name": &"downed",
+"speed": 5.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("15_fall_03")}],
+"loop": false,
+"name": &"fall",
+"speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("16_death_00")}, {
+"duration": 1.0, "texture": ExtResource("15_fall_03")}, {
+"duration": 1.0, "texture": ExtResource("1_idle_00")}, {
+"duration": 1.0, "texture": ExtResource("2_idle_01")}],
+"loop": false,
+"name": &"getup",
+"speed": 15.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("7_guard_00")}],
+"loop": true,
+"name": &"guard",
+"speed": 6.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("13_hurt_00")}, {
+"duration": 1.0, "texture": ExtResource("14_hurt_01")}],
+"loop": false,
+"name": &"hurt",
+"speed": 9.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("1_idle_00")}, {
+"duration": 1.0, "texture": ExtResource("2_idle_01")}],
+"loop": true,
+"name": &"idle",
+"speed": 5.5
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("8_attack_00")}, {
+"duration": 1.0, "texture": ExtResource("9_attack_01")}, {
+"duration": 1.0, "texture": ExtResource("10_attack_02")}, {
+"duration": 1.0, "texture": ExtResource("11_attack_03")}, {
+"duration": 1.0, "texture": ExtResource("12_attack_04")}],
+"loop": false,
+"name": &"punch",
+"speed": 9.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("3_walk_00")}, {
+"duration": 1.0, "texture": ExtResource("4_walk_01")}, {
+"duration": 1.0, "texture": ExtResource("5_walk_02")}, {
+"duration": 1.0, "texture": ExtResource("6_walk_03")}],
+"loop": true,
+"name": &"walk",
+"speed": 8.0
+}]

@@ -63,7 +63,6 @@ var _baseline_melee: Dictionary = {}
 var _active_sonic_vfx: AnimatedSprite2D = null
 var _last_attack_mode: String = "none"
 var _counter_attack_queued: bool = false
-var _speech_bubble: PanelContainer = null
 var _speech_cooldown: float = 0.0
 var _last_speech_line: String = ""
 
@@ -344,50 +343,11 @@ func _try_speak_from_pool(pool: Array[String], chance: float = 0.5, duration: fl
 
 
 func _show_speech_bubble(dialogue_text: String, duration: float = 4.0) -> void:
-	_clear_speech_bubble()
-	if not is_inside_tree():
-		return
-	_speech_bubble = PanelContainer.new()
-	_speech_bubble.name = "PreacherSpeechBubble"
-	_speech_bubble.position = Vector2(-210.0, -345.0)
-	_speech_bubble.custom_minimum_size = Vector2(420.0, 68.0)
-	_speech_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_speech_bubble.z_index = 120
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.97, 0.94, 0.84, 0.96)
-	style.border_color = Color(0.14, 0.12, 0.18, 1.0)
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(12)
-	style.content_margin_left = 16.0
-	style.content_margin_right = 16.0
-	style.content_margin_top = 10.0
-	style.content_margin_bottom = 10.0
-	_speech_bubble.add_theme_stylebox_override("panel", style)
-	var speech := Label.new()
-	speech.text = dialogue_text
-	speech.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	speech.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	if ARCADE_FONT != null:
-		speech.add_theme_font_override("font", ARCADE_FONT)
-	speech.add_theme_font_size_override("font_size", 20)
-	speech.add_theme_color_override("font_color", Color(0.12, 0.08, 0.06, 1.0))
-	speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_speech_bubble.add_child(speech)
-	add_child(_speech_bubble)
-	var bubble_ref: WeakRef = weakref(_speech_bubble)
-	var tree: SceneTree = get_tree()
-	if tree != null:
-		tree.create_timer(duration).timeout.connect(func() -> void:
-			var bubble: PanelContainer = bubble_ref.get_ref() as PanelContainer
-			if bubble != null and is_instance_valid(bubble):
-				bubble.queue_free()
-		)
+	show_speech_bubble(dialogue_text, duration)
 
 
 func _clear_speech_bubble() -> void:
-	if _speech_bubble != null and is_instance_valid(_speech_bubble):
-		_speech_bubble.queue_free()
-	_speech_bubble = null
+	clear_speech_bubble()
 
 
 func _clear_sonic_wave_vfx() -> void:

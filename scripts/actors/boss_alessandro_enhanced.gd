@@ -1046,4 +1046,3 @@ func _on_attack_ended() -> void:
 	super._on_attack_ended()
 	_player_consecutive_hits = 0
 	_player_combo_hit_timer = 0.0
-

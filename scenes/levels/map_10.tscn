@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://7nwbc888574g" path="res://scenes/items/coca_pickup.tscn" id="5_coca_pickup"]
 [ext_resource type="PackedScene" path="res://scenes/items/pickup_metro_umbrella.tscn" id="6_umbrella_weapon_pickup"]
 [ext_resource type="PackedScene" path="res://scenes/props/metro_wall_fire_extinguisher.tscn" id="7_wall_mount"]
+[ext_resource type="PackedScene" path="res://scenes/actors/enemies/girl_power_enemy.tscn" id="8_girl_power_enemy"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_escalator_block"]
 size = Vector2(380, 108)
@@ -25,6 +26,12 @@ script = ExtResource("2_map10_script")
 section_number = 2
 map_name = "Estágio 03 - A Plataforma"
 map_index = 10
+reinforcement_waves_enabled = true
+reinforcement_enemy_scene = ExtResource("8_girl_power_enemy")
+reinforcement_trigger_enemy_count = 1
+reinforcement_delay_seconds = 2.8
+reinforcement_count = 3
+reinforcement_archetypes = Array[int]([2, 3, 1])
 
 [node name="Far" parent="Background" index="0"]
 texture = ExtResource("3_platform_bg")
@@ -70,8 +77,17 @@ position = Vector2(1487, 492)
 position = Vector2(356, 564)
 drop_item_scene = ExtResource("5_coca_pickup")
 
-[node name="PreacherEnemy_02" parent="World/Actors/Enemies" index="1"]
-position = Vector2(1211, 603)
+[node name="GirlPowerEnemy_01" parent="World/Actors/Enemies" instance=ExtResource("8_girl_power_enemy")]
+position = Vector2(980, 560)
+archetype = 0
+palette_variant = 0
 
-[node name="PreacherEnemy_03" parent="World/Actors/Enemies" index="2"]
+[node name="GirlPowerEnemy_02" parent="World/Actors/Enemies" instance=ExtResource("8_girl_power_enemy")]
+position = Vector2(1211, 603)
+archetype = 1
+palette_variant = 3
+
+[node name="GirlPowerEnemy_03" parent="World/Actors/Enemies" instance=ExtResource("8_girl_power_enemy")]
 position = Vector2(1689, 575)
+archetype = 3
+palette_variant = 5
