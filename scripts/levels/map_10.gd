@@ -12,6 +12,12 @@ const FernandoTemporalMarkClass = preload("res://scripts/events/fernando_tempora
 
 const FERNANDO_MARK_WORLD_POSITION: Vector2 = Vector2(1060.0, 550.0)
 const FERNANDO_MARK_CAMERA_ZOOM: Vector2 = Vector2(1.25, 1.25)
+const GABRIEL_PLAYER_FRAMES_PATH: String = "res://resources/characters/gabriel_sprite_frames.tres"
+const GABRIEL_PLAYER_IDLE_PATH: String = "res://assets/sprites/characters/gabriel/idle.png"
+const GABRIEL_INTRO_WORLD_POSITION: Vector2 = Vector2(760.0, 565.0)
+const GABRIEL_INTRO_CAMERA_POSITION: Vector2 = Vector2(1060.0, 352.0)
+const GABRIEL_INTRO_CAMERA_ZOOM: Vector2 = Vector2.ONE
+const GABRIEL_SPEECH_FONT: FontFile = preload("res://assets/fonts/arcade_bold.ttf")
 const SPEAKER_PORTRAIT_PATHS: Dictionary = {
 	"ALESSANDRO": "res://assets/ui/hud/portraits/portrait_alessandro.png",
 	"JULIANA": "res://assets/ui/hud/portraits/portrait_juliana.png",
@@ -185,30 +191,35 @@ func _run_girl_power_intro_cinematic() -> void:
 			if enemy_ai.visual_root != null:
 				enemy_ai.visual_root.scale.x = -absf(enemy_ai.visual_root.scale.y)
 
+	var active_player: PlayerController = get_player()
+	var player_was_visible: bool = active_player.visible if active_player != null and is_instance_valid(active_player) else false
+	if active_player != null and is_instance_valid(active_player):
+		active_player.visible = false
+
+	var gabriel_actor: Node2D = _create_gabriel_presentation_actor(GABRIEL_INTRO_WORLD_POSITION)
+	if gabriel_actor == null:
+		if active_player != null and is_instance_valid(active_player):
+			active_player.visible = player_was_visible
+		_finish_girl_power_intro_cinematic()
+		return
+
 	var original_camera_position: Vector2 = camera.global_position
 	var original_camera_zoom: Vector2 = camera.zoom
 	camera.position_smoothing_enabled = false
+	await _tween_girl_power_camera(GABRIEL_INTRO_CAMERA_POSITION, GABRIEL_INTRO_CAMERA_ZOOM, GIRL_POWER_INTRO_PAN_DURATION)
 
 	var intro_count: int = mini(girls.size(), GIRL_POWER_INTRO_LINES.size())
 	for index: int in range(intro_count):
-		var girl: Node2D = girls[index]
-		if not is_instance_valid(girl):
-			continue
-
-		var focus_position: Vector2 = _get_girl_power_camera_focus(girl)
-		await _tween_girl_power_camera(focus_position, GIRL_POWER_INTRO_ZOOM, GIRL_POWER_INTRO_PAN_DURATION)
-		if not is_instance_valid(girl):
-			continue
-
-		if girl.has_method("_show_speech_bubble"):
-			girl.call("_show_speech_bubble", GIRL_POWER_INTRO_LINES[index])
-		await tree.create_timer(GIRL_POWER_INTRO_LINE_DURATION, true, false, true).timeout
-		if is_instance_valid(girl) and girl.has_method("_clear_speech_bubble"):
-			girl.call("_clear_speech_bubble")
+		var speech_bubble: PanelContainer = _show_gabriel_speech_bubble(gabriel_actor, GIRL_POWER_INTRO_LINES[index])
+		if speech_bubble != null:
+			await tree.create_timer(GIRL_POWER_INTRO_LINE_DURATION, true, false, true).timeout
+			_clear_gabriel_speech_bubble(gabriel_actor)
 
 	if camera != null and is_instance_valid(camera):
 		await _tween_girl_power_camera(original_camera_position, original_camera_zoom, GIRL_POWER_INTRO_RETURN_DURATION)
-
+	if active_player != null and is_instance_valid(active_player):
+		active_player.visible = player_was_visible
+	_remove_gabriel_presentation_actor(gabriel_actor)
 	_finish_girl_power_intro_cinematic()
 
 
@@ -280,6 +291,7 @@ func _on_encounter_cleared() -> void:
 
 func _run_post_combat_story_and_boarding() -> void:
 	await _run_fernando_mark_story_sequence()
+	await _focus_camera_on_train_arrival()
 	_run_map10_boarding_cinematic()
 
 
@@ -369,10 +381,12 @@ func _run_fernando_mark_story_sequence() -> void:
 	add_child(mark)
 	await mark.play_manifestation(self, camera)
 
-	# Retoma o diálogo mantendo a Marca de Fernando e o cenário escurecido até o fim.
+	# Retoma o diálogo mantendo a Marca de Fernando e o cenário escurecido até a penúltima fala
+	# (a última fala do André ocorre somente após o metrô chegar na estação).
 	dialogue_layer.visible = true
 	_story_dialogue_active = true
-	for index: int in range(1, texts.size()):
+	var end_index_before_andre: int = texts.size() - 1 if texts.size() > 1 else texts.size()
+	for index: int in range(1, end_index_before_andre):
 		var speaker_name: String = str(speakers[index]) if index < speakers.size() else "GUILHERME"
 		await _play_story_dialogue_line(tree, speaker_name, str(texts[index]), portrait_rect, speaker_label, dialogue_label, continue_label)
 
@@ -392,7 +406,80 @@ func _run_fernando_mark_story_sequence() -> void:
 	tree.paused = was_paused
 
 
+## Exibe a última fala do André ("Acho que vi essa mesma marca dentro do metrô que acabou de chegar.")
+## exatamente após o metrô chegar e abrir as portas, antes de o jogador embarcar.
+func _run_andre_train_arrival_dialogue() -> void:
+	var tree: SceneTree = get_tree()
+	if tree == null or not ResourceLoader.exists(PLATFORM_SEQUENCE_PATH):
+		return
+
+	var sequence_res: Resource = load(PLATFORM_SEQUENCE_PATH)
+	if sequence_res == null:
+		return
+	var events: Variant = sequence_res.get("events")
+	if not (events is Array) or (events as Array).is_empty():
+		return
+	var ev: Resource = (events as Array)[0] as Resource
+	if ev == null:
+		return
+	var texts_v: Variant = ev.get("texts")
+	var speakers_v: Variant = ev.get("speakers")
+	if not (texts_v is Array) or not (speakers_v is Array):
+		return
+	var texts: Array = texts_v as Array
+	var speakers: Array = speakers_v as Array
+	if texts.size() < 2:
+		return
+
+	var last_idx: int = texts.size() - 1
+	var speaker_name: String = str(speakers[last_idx]) if last_idx < speakers.size() else "ANDRÉ"
+	var line_text: String = str(texts[last_idx])
+
+	var was_paused: bool = tree.paused
+	tree.paused = true
+
+	var dialogue_layer := CanvasLayer.new()
+	dialogue_layer.name = "Map10AndreArrivalDialogueLayer"
+	dialogue_layer.layer = 125
+	dialogue_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(dialogue_layer)
+
+	var root_control := Control.new()
+	root_control.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root_control.mouse_filter = Control.MOUSE_FILTER_STOP
+	root_control.gui_input.connect(func(event: InputEvent) -> void:
+		if not _story_dialogue_active:
+			return
+		if (event is InputEventMouseButton and (event as InputEventMouseButton).pressed) or (event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed):
+			_story_advance_requested = true
+			root_control.accept_event()
+	)
+	dialogue_layer.add_child(root_control)
+
+	var is_mobile: bool = OS.has_feature("mobile")
+	var ui_refs: Dictionary = StandardDialogueBoxClass.build_dialogue_ui(root_control, is_mobile)
+	var portrait_rect: TextureRect = ui_refs.get("portrait") as TextureRect
+	var speaker_label: Label = ui_refs.get("speaker_label") as Label
+	var dialogue_label: Label = ui_refs.get("dialogue_label") as Label
+	var continue_label: Label = ui_refs.get("continue_label") as Label
+
+	_story_dialogue_active = true
+	await _play_story_dialogue_line(tree, speaker_name, line_text, portrait_rect, speaker_label, dialogue_label, continue_label)
+	_story_dialogue_active = false
+	_story_advance_requested = false
+
+	if is_instance_valid(dialogue_layer):
+		dialogue_layer.queue_free()
+	tree.paused = was_paused
+
+
 func _play_story_dialogue_line(tree: SceneTree, speaker_name: String, line_text: String, portrait_rect: TextureRect, speaker_label: Label, dialogue_label: Label, continue_label: Label) -> void:
+	# O sprite/balão do Gabriel pertence somente à abertura do Map10.
+	# O diálogo final da Marca de Fernando permanece na caixa oficial para todos.
+	await _play_standard_story_dialogue_line(tree, speaker_name, line_text, portrait_rect, speaker_label, dialogue_label, continue_label)
+
+
+func _play_standard_story_dialogue_line(tree: SceneTree, speaker_name: String, line_text: String, portrait_rect: TextureRect, speaker_label: Label, dialogue_label: Label, continue_label: Label) -> void:
 	if speaker_label != null:
 		speaker_label.text = speaker_name
 	if portrait_rect != null:
@@ -460,6 +547,129 @@ func _is_story_confirm_pressed() -> bool:
 	)
 
 
+func _create_gabriel_presentation_actor(world_position: Vector2) -> Node2D:
+	var actors_root: Node2D = get_node_or_null("World/Actors") as Node2D
+	var actor := Node2D.new()
+	actor.name = "GabrielDialogueActor"
+	actor.position = world_position
+	actor.z_index = 12
+
+	var shadow := Polygon2D.new()
+	shadow.name = "Shadow"
+	shadow.color = Color(0.05, 0.06, 0.1, 0.45)
+	shadow.polygon = PackedVector2Array([-26, 0, -18, -7, 0, -9, 18, -7, 26, 0, 18, 7, 0, 9, -18, 7])
+	actor.add_child(shadow)
+
+	if ResourceLoader.exists(GABRIEL_PLAYER_FRAMES_PATH):
+		var frames: SpriteFrames = load(GABRIEL_PLAYER_FRAMES_PATH) as SpriteFrames
+		if frames != null:
+			var anim_sprite := AnimatedSprite2D.new()
+			anim_sprite.name = "GabrielPlayerSprite"
+			anim_sprite.sprite_frames = frames
+			anim_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			anim_sprite.position = Vector2(0.0, -120.0)
+			anim_sprite.scale = Vector2(0.8, 0.8)
+			anim_sprite.process_mode = Node.PROCESS_MODE_ALWAYS
+			if frames.has_animation(&"idle"):
+				anim_sprite.play(&"idle")
+			actor.add_child(anim_sprite)
+		else:
+			push_warning("Map10: gabriel_sprite_frames.tres inválido; tentando fallback idle.png.")
+	elif ResourceLoader.exists(GABRIEL_PLAYER_IDLE_PATH):
+		var texture: Texture2D = load(GABRIEL_PLAYER_IDLE_PATH) as Texture2D
+		if texture != null:
+			var sprite := Sprite2D.new()
+			sprite.name = "GabrielPlayerSprite"
+			sprite.texture = texture
+			sprite.centered = true
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			sprite.position = Vector2(0.0, -120.0)
+			sprite.scale = Vector2(0.8, 0.8)
+			actor.add_child(sprite)
+
+	if actor.get_node_or_null("GabrielPlayerSprite") == null:
+		push_warning("Map10: sprite do Gabriel player não encontrado; apresentação ignorada.")
+		actor.queue_free()
+		return null
+
+	if actors_root != null:
+		actors_root.add_child(actor)
+	else:
+		add_child(actor)
+	return actor
+
+
+func _remove_gabriel_presentation_actor(actor: Node2D) -> void:
+	if actor != null and is_instance_valid(actor):
+		_clear_gabriel_speech_bubble(actor)
+		actor.queue_free()
+
+
+func _show_gabriel_speech_bubble(actor: Node2D, dialogue_text: String) -> PanelContainer:
+	if actor == null or not is_instance_valid(actor):
+		return null
+	_clear_gabriel_speech_bubble(actor)
+
+	var bubble := PanelContainer.new()
+	bubble.name = "GabrielSpeechBubble"
+	bubble.position = Vector2(-210.0, -345.0)
+	bubble.custom_minimum_size = Vector2(420.0, 68.0)
+	bubble.size = Vector2(420.0, 68.0)
+	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bubble.z_index = 120
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.97, 0.94, 0.84, 0.96)
+	style.border_color = Color(0.14, 0.12, 0.18, 1.0)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 16.0
+	style.content_margin_right = 16.0
+	style.content_margin_top = 10.0
+	style.content_margin_bottom = 10.0
+	bubble.add_theme_stylebox_override("panel", style)
+
+	var speech := Label.new()
+	speech.name = "SpeechText"
+	speech.text = dialogue_text
+	speech.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	speech.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	speech.add_theme_font_override("font", GABRIEL_SPEECH_FONT)
+	speech.add_theme_font_size_override("font_size", 20)
+	speech.add_theme_color_override("font_color", Color(0.12, 0.08, 0.06, 1.0))
+	speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	speech.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	speech.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	bubble.add_child(speech)
+	actor.add_child(bubble)
+	return bubble
+
+
+func _clear_gabriel_speech_bubble(actor: Node2D) -> void:
+	if actor == null or not is_instance_valid(actor):
+		return
+	var bubble: PanelContainer = actor.get_node_or_null("GabrielSpeechBubble") as PanelContainer
+	if bubble != null:
+		bubble.free()
+
+
+func _focus_camera_on_train_arrival() -> void:
+	if camera == null:
+		return
+	camera.position_smoothing_enabled = false
+	camera_follow_speed = 0.0
+	var arrival_zoom: Vector2 = Vector2.ONE
+	var map_width: float = 2048.0
+	var far_background: Sprite2D = get_node_or_null("Background/Far") as Sprite2D
+	if far_background != null and far_background.texture != null:
+		map_width = far_background.texture.get_width() * absf(far_background.scale.x)
+	var half_view_width: float = get_viewport_rect().size.x * 0.5 / arrival_zoom.x
+	var min_camera_x: float = half_view_width
+	var max_camera_x: float = maxf(min_camera_x, map_width - half_view_width)
+	var train_door_world_x: float = TRAIN_STOP_POSITION.x + TRAIN_DOOR_LOCAL_CENTER.x
+	var focus_x: float = clampf(train_door_world_x, min_camera_x, max_camera_x)
+	await _tween_girl_power_camera(Vector2(focus_x, camera_fixed_y), arrival_zoom, 0.82)
+
+
 func _get_platform_mark_camera_focus(world_point: Vector2, target_zoom: Vector2) -> Vector2:
 	var map_size: Vector2 = Vector2(2048.0, 704.0)
 	var far_background: Sprite2D = get_node_or_null("Background/Far") as Sprite2D
@@ -519,6 +729,8 @@ func _run_map10_boarding_cinematic() -> void:
 		door_open_tween.tween_property(_boarding_open_door, "scale:x", 1.0, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		door_open_tween.parallel().tween_property(_boarding_open_door, "modulate:a", 1.0, 0.20)
 		await door_open_tween.finished
+
+	await _run_andre_train_arrival_dialogue()
 
 	if active_player != null and is_instance_valid(active_player):
 		await _board_selected_player(active_player)

@@ -119,6 +119,9 @@ PROGRESSION (ExitArea, SigaIndicator, LoadingScreen, Troca de Níveis)
      - Expansão visual das 4 localidades do Estágio 01: 1-1 A Locadora, 1-2 Balcão da Locadora, 1-3 Travessa da Locadora e 1-4 Torquato Tasso.
      - Navegação direcional sequencial estrita entre as missões (1-1 ↔ 1-2 ↔ 1-3 ↔ 1-4).
      - Pressionar [ESC] ou clicar em Voltar restaura o Nível A (Overview) via zoom-out suave, ocultando novamente os sub-mapas e mostrando somente os estágios; no Nível A, Voltar sai para o Menu Principal.
+   - **Nível B — Navegação Interna do Stage 03 (`NavState.STAGE3_NAVIGATION`)**:
+     - O marcador do **Estágio 03 (`03` — Estação Vila Prudente)** posiciona-se junto à placa vertical do Metrô `Vila Prudente` no mapa (`pos_ratio = Vector2(0.6536, 0.3380)` / `(1255, 365)` em 1920×1080, seguindo `Mapa.webp`).
+     - No contexto `continue` (e ao selecionar o Estágio 03), expande os 4 sub-mapas em sequência (`3-1 A Entrada`, `3-2 A Plataforma`, `3-3 As Catracas` e `3-4 O Vagão`) com rota dedicada (`STAGE3_ROUTE_SEGMENTS`), sinopse e objetivo próprios no Painel Narrativo Fixo (`%NarrativePanel`); sub-mapas ainda sem cena no disco exibem `"EM DESENVOLVIMENTO"`.
    - **Arte Especial e Exclusiva das Fases Bônus**:
      - As fases Bônus são mantidas visíveis no Nível A, apresentando formato geométrico distintivo (joia/losango chanfrado com cantos assimétricos 8px/26px, diferenciando-se do círculo padrão).
      - Borda em Ouro reluzente (`Color(1.0, 0.84, 0.2)`), fundo em Rubi/Púrpura arcade (`Color(0.24, 0.03, 0.16)`), ícone de estrela brilhante `★` e banner `★ BÔNUS ★`.

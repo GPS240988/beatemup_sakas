@@ -1,8 +1,11 @@
 extends EnemyAI
 
 ## Estilo tático Girl Power: bastão como arma principal e variação real por arquétipo.
-## As propriedades táticas são aplicadas antes do primeiro ciclo de combate,
-## para que o telegraph inicial já respeite o estilo de cada inimiga.
+## O vocal de dano padrão utiliza ai_pai.mp3 em canal exclusivo (tanto para
+## inimigas iniciais quanto para as de respawn, sem sobreposição).
+
+const DEFAULT_HURT_SFX_PATH: String = "res://assets/audio/sfx/ai_pai.mp3"
+@export_file("*.wav", "*.mp3") var hurt_sfx_path: String = DEFAULT_HURT_SFX_PATH
 
 
 func _apply_archetype_configuration() -> void:
@@ -100,6 +103,32 @@ func _trigger_attack() -> void:
 	# A animação punch contém os cinco quadros do golpe de bastão original.
 	_play_anim("punch")
 	melee_attack.execute_attack(facing_direction)
+
+
+func _on_damaged(_amount: float) -> void:
+	if current_state == State.DEAD:
+		return
+
+	var selected_sfx_path: String = hurt_sfx_path
+	if selected_sfx_path.is_empty() or not ResourceLoader.exists(selected_sfx_path):
+		selected_sfx_path = DEFAULT_HURT_SFX_PATH
+	CombatFeedback.play_sound(self, selected_sfx_path, -0.5, 0.04)
+	_release_combat_resources()
+
+	if melee_attack != null:
+		melee_attack.cancel_attack()
+	if punch_visual != null:
+		punch_visual.visible = false
+
+	current_state = State.HURT
+	_state_timer = hurt_duration
+	if visual_root != null:
+		visual_root.modulate = Color(2.0, 0.3, 0.3, 1.0)
+
+	var knockback_dir: float = -facing_direction
+	if player_target != null:
+		knockback_dir = signf(global_position.x - player_target.global_position.x)
+	velocity = Vector2(knockback_dir * 120.0, 0.0)
 
 
 func _show_speech_bubble(dialogue_text: String) -> void:

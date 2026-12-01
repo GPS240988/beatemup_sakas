@@ -9,6 +9,7 @@ const ObjectPoolClass = preload("res://scripts/core/object_pool.gd")
 
 const SPARK_LIFETIME: float = 0.22
 const SFX_GIRL_POWER_DANO: String = "res://assets/audio/sfx/girl_power_hurt_funny.wav"
+const SFX_GIRL_POWER_SHARED_DANO: String = "res://assets/audio/sfx/ai_pai.mp3"
 
 
 ## Aplica Hitstop controlado no atacante e na vítima sem travar o SceneTree nem o HUD
@@ -124,6 +125,7 @@ const SFX_STONE_THROW: String = "res://assets/audio/sfx/pedrada.mp3"
 static var _sound_cache: Dictionary = {}
 static var _punch_toggle: bool = false
 static var _hurt_toggle: bool = false
+static var _exclusive_audio_players: Dictionary = {}
 
 
 static func _get_cached_stream(path: String) -> AudioStream:
@@ -146,6 +148,13 @@ static func play_sound(context_node: Node, path: String, volume_db: float = 0.0,
 		scene_root = context_node
 	if scene_root == null:
 		return null
+
+	# ai_pai.mp3 é um efeito exclusivo: não pode ser sobreposto nem reiniciado
+	# por impactos simultâneos em várias Girl Power. Depois de terminar, o próximo
+	# impacto volta a tocá-lo desde o início.
+	var file_lower: String = path.get_file().to_lower()
+	if file_lower == SFX_GIRL_POWER_SHARED_DANO.get_file().to_lower() or file_lower == "aipai.mp3":
+		return _play_exclusive_sound(scene_root, SFX_GIRL_POWER_SHARED_DANO, volume_db, pitch_var)
 
 	var stream := _get_cached_stream(path)
 	if stream == null:
@@ -195,6 +204,38 @@ static func play_sound(context_node: Node, path: String, volume_db: float = 0.0,
 	return player
 
 
+## Canal de instância única para efeitos que precisam tocar até o fim sem reinício.
+static func _play_exclusive_sound(scene_root: Node, path: String, volume_db: float, pitch_var: float) -> AudioStreamPlayer:
+	var stream: AudioStream = _get_cached_stream(path)
+	if stream == null:
+		return null
+
+	var cache_key: String = path.to_lower()
+	var player_ref: WeakRef = _exclusive_audio_players.get(cache_key) as WeakRef
+	if player_ref != null:
+		var existing_player: AudioStreamPlayer = player_ref.get_ref() as AudioStreamPlayer
+		if existing_player != null and is_instance_valid(existing_player) and existing_player.is_inside_tree():
+			if existing_player.playing:
+				return existing_player
+			existing_player.stream = stream
+			existing_player.volume_db = volume_db
+			existing_player.pitch_scale = 1.0 if pitch_var <= 0.0 else randf_range(1.0 - pitch_var, 1.0 + pitch_var)
+			existing_player.play(0.0)
+			return existing_player
+
+	var player := AudioStreamPlayer.new()
+	player.name = "ExclusiveCombatSFX_aipai"
+	player.bus = &"Master"
+	player.process_mode = Node.PROCESS_MODE_ALWAYS
+	player.stream = stream
+	player.volume_db = volume_db
+	player.pitch_scale = 1.0 if pitch_var <= 0.0 else randf_range(1.0 - pitch_var, 1.0 + pitch_var)
+	scene_root.add_child(player)
+	_exclusive_audio_players[cache_key] = weakref(player)
+	player.play(0.0)
+	return player
+
+
 ## Reproduz o efeito de impacto com base no perfil do ataque (punch, kick, finisher, special)
 static func play_impact_sound(context_node: Node, profile: String = "punch") -> void:
 	match profile:
@@ -219,7 +260,7 @@ static func play_impact_sound(context_node: Node, profile: String = "punch") -> 
 		"extinguisher":
 			play_sound(context_node, SFX_EXTINGUISHER_HIT, 1.5, 0.04)
 		"havaianas_de_pau":
-			play_sound(context_node, SFX_HAVAIANAS_DE_PAU, 2.5, 0.03)
+			play_sound(context_node, SFX_HAVAIANAS_DE_PAU, 2.5, 0.04)
 		_:
 			play_sound(context_node, SFX_SOCO_2, -0.5, 0.05)
 
@@ -243,9 +284,15 @@ static func play_gabriel_handling(context_node: Node) -> AudioStreamPlayer:
 ## Reproduz o som de dor / reação a golpe dos inimigos de rua
 static func play_enemy_hurt_sound(context_node: Node) -> void:
 	if context_node != null:
-		var scr: Script = context_node.get_script() as Script
-		if scr != null and scr.resource_path.ends_with("/girl_power_enemy.gd"):
-			play_sound(context_node, SFX_GIRL_POWER_DANO, -0.5, 0.14)
+		var enemy_script: Script = context_node.get_script() as Script
+		if enemy_script != null and enemy_script.resource_path.ends_with("/girl_power_enemy.gd"):
+			var active_scene: Node = context_node.get_tree().current_scene if context_node.get_tree() != null else null
+			var scene_script: Script = active_scene.get_script() as Script if active_scene != null else null
+			var is_map10: bool = scene_script != null and scene_script.resource_path.ends_with("/map_10.gd")
+			# A condição depende do mapa e do script da inimiga, não do nome/nó
+			# original: Girl Power criadas pela onda de reforço usam esta mesma rota.
+			var girl_power_sfx: String = SFX_GIRL_POWER_SHARED_DANO if is_map10 else SFX_GIRL_POWER_DANO
+			play_sound(context_node, girl_power_sfx, -0.5, 0.14)
 			return
 	var path := SFX_INIMIGO_DANO_1 if _hurt_toggle else SFX_INIMIGO_DANO_2
 	_hurt_toggle = not _hurt_toggle
@@ -683,7 +730,7 @@ static func spawn_hit_spark(parent: Node, pos: Vector2, direction: Vector2, prof
 					pp.call("release", p)
 				else:
 					p.queue_free()
-		)
+			)
 
 	return effect_sprite
 

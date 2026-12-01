@@ -108,7 +108,7 @@ const STAGE_CONFIGS: Array[Dictionary] = [
 		"is_future": false,
 		"title": "VILA PRUDENTE",
 		"tag": "ESTÁGIO 03",
-		"pos_ratio": Vector2(0.7500, 0.3400), # (1440, 367)
+		"pos_ratio": Vector2(0.6536, 0.3380), # (1255, 365) próximo à placa do Metrô Vila Prudente
 		"scene": "res://scenes/levels/map_9.tscn",
 		"loading_scene": "",
 		"subtitle": "Estágio 03 · Estação Vila Prudente"
@@ -121,10 +121,44 @@ const STAGE3_MAP_CONFIGS: Array[Dictionary] = [
 		"map_num": 9,
 		"title": "A ENTRADA",
 		"tag": "3-1 · A ENTRADA",
-		"pos_ratio": Vector2(0.7500, 0.3400), # (1440, 367)
+		"pos_ratio": Vector2(0.6536, 0.3380), # (1255, 365) junto à placa do Metrô Vila Prudente
 		"scene": "res://scenes/levels/map_9.tscn",
 		"subtitle": "Estação Vila Prudente · Átrio e acesso público",
-		"objective": "Conferir a estação com Alessandro e avançar até a escadaria do mezanino."
+		"synopsis": "Após a HAPPEN, o grupo chega à entrada da Estação Vila Prudente onde Alessandro desceu na noite do desaparecimento de Fernando.",
+		"objective": "Conferir a estação com Alessandro e avançar até o acesso à plataforma."
+	},
+	{
+		"id": "3-2",
+		"map_num": 10,
+		"title": "A PLATAFORMA",
+		"tag": "3-2 · A PLATAFORMA",
+		"pos_ratio": Vector2(0.7135, 0.3657), # (1370, 395)
+		"scene": "res://scenes/levels/map_10.tscn",
+		"subtitle": "Plataforma Linha 2-Verde · A Marca de Fernando",
+		"synopsis": "Na plataforma da estação, o grupo enfrenta uma emboscada antes de presenciar o clarão e a marca temporal residual de Fernando no piso.",
+		"objective": "Derrotar as adversárias, investigar a marca na plataforma e embarcar no metrô."
+	},
+	{
+		"id": "3-3",
+		"map_num": 11,
+		"title": "AS CATRACAS",
+		"tag": "3-3 · BALDEAÇÃO",
+		"pos_ratio": Vector2(0.7734, 0.3935), # (1485, 425)
+		"scene": "res://scenes/levels/map_11.tscn",
+		"subtitle": "Estação Vila Prudente · Acesso e composição da Linha 2-Verde",
+		"synopsis": "Alessandro refaz o trajeto pelos acessos da estação enquanto o grupo segue os vestígios luminosos dentro da Linha 2-Verde.",
+		"objective": "Acompanhar os vestígios da manifestação ao longo da travessia pelo metrô."
+	},
+	{
+		"id": "3-4",
+		"map_num": 12,
+		"title": "O VAGÃO",
+		"tag": "3-4 · O VAGÃO",
+		"pos_ratio": Vector2(0.8333, 0.3657), # (1600, 395)
+		"scene": "res://scenes/levels/map_12.tscn",
+		"subtitle": "Interior do Metrô · Confronto final e pista do Reencontro",
+		"synopsis": "Dentro do vagão em movimento, o grupo enfrenta rivais no corredor central e capta uma interferência no áudio pronunciando a palavra 'Reencontro'.",
+		"objective": "Abrir caminho pelo vagão e investigar a pista final do Estágio 03."
 	}
 ]
 
@@ -188,6 +222,16 @@ const STAGE2_ROUTE_SEGMENTS: Array[Array] = [
 	[Vector2(870, 265), Vector2(920, 285), Vector2(970, 310)],
 	[Vector2(970, 310), Vector2(1020, 333), Vector2(1080, 355)],
 	[Vector2(1080, 355), Vector2(1135, 378), Vector2(1190, 400)]
+]
+
+const STAGE3_ROUTE_SEGMENTS: Array[Array] = [
+	[Vector2(1255, 365), Vector2(1312, 380), Vector2(1370, 395)],
+	[Vector2(1370, 395), Vector2(1428, 410), Vector2(1485, 425)],
+	[Vector2(1485, 425), Vector2(1542, 410), Vector2(1600, 395)]
+]
+
+const OVERVIEW_STAGE2_TO_3_SEGMENT: Array[Vector2] = [
+	Vector2(870, 265), Vector2(965, 295), Vector2(1065, 322), Vector2(1165, 345), Vector2(1255, 365)
 ]
 
 const MISSION_NARRATIVES: Dictionary = {
@@ -521,6 +565,25 @@ func _on_route_draw() -> void:
 					for st in range(steps + 1):
 						var dot_pt: Vector2 = p_a.lerp(p_b, float(st) / float(steps))
 						route_renderer.draw_circle(dot_pt, 2.2, Color(0.42, 0.44, 0.54, 0.40))
+	elif _nav_state == NavState.STAGE3_NAVIGATION:
+		for s_idx in range(STAGE3_ROUTE_SEGMENTS.size()):
+			var pts: Array = STAGE3_ROUTE_SEGMENTS[s_idx]
+			var scaled_pts := PackedVector2Array()
+			for pt in pts:
+				scaled_pts.append(pt)
+			var segment_unlocked := is_stage3_map_playable(s_idx) and is_stage3_map_playable(s_idx + 1)
+			if segment_unlocked:
+				route_renderer.draw_polyline(scaled_pts, Color(0.85, 0.15, 0.25, 0.35), 7.0, true)
+				route_renderer.draw_polyline(scaled_pts, Color(0.98, 0.25, 0.32, 0.95), 3.0, true)
+			else:
+				for p_i in range(scaled_pts.size() - 1):
+					var p_a: Vector2 = scaled_pts[p_i]
+					var p_b: Vector2 = scaled_pts[p_i + 1]
+					var dist: float = p_a.distance_to(p_b)
+					var steps: int = maxi(int(dist / 14.0), 1)
+					for st in range(steps + 1):
+						var dot_pt: Vector2 = p_a.lerp(p_b, float(st) / float(steps))
+						route_renderer.draw_circle(dot_pt, 2.2, Color(0.42, 0.44, 0.54, 0.40))
 	elif _nav_state == NavState.STAGE_NAVIGATION:
 		# No Nível B, traça as rotas detalhadas internas do Stage 01
 		for s_idx in range(ROUTE_SEGMENTS.size()):
@@ -580,6 +643,20 @@ func _on_route_draw() -> void:
 			for p_i in range(scaled_st2.size() - 1):
 				var p_a: Vector2 = scaled_st2[p_i]
 				var p_b: Vector2 = scaled_st2[p_i + 1]
+				var dist: float = p_a.distance_to(p_b)
+				var steps: int = maxi(int(dist / 14.0), 1)
+				for st in range(steps + 1):
+					var dot_pt: Vector2 = p_a.lerp(p_b, float(st) / float(steps))
+					route_renderer.draw_circle(dot_pt, 2.2, Color(0.42, 0.44, 0.54, 0.40))
+
+		var scaled_st3 := PackedVector2Array(OVERVIEW_STAGE2_TO_3_SEGMENT)
+		if is_stage_unlocked(6):
+			route_renderer.draw_polyline(scaled_st3, Color(0.85, 0.15, 0.25, 0.35), 7.0, true)
+			route_renderer.draw_polyline(scaled_st3, Color(0.98, 0.25, 0.32, 0.95), 3.0, true)
+		else:
+			for p_i in range(scaled_st3.size() - 1):
+				var p_a: Vector2 = scaled_st3[p_i]
+				var p_b: Vector2 = scaled_st3[p_i + 1]
 				var dist: float = p_a.distance_to(p_b)
 				var steps: int = maxi(int(dist / 14.0), 1)
 				for st in range(steps + 1):
@@ -1099,7 +1176,7 @@ func _update_footer_status(unlocked: bool, done: bool, bonus: bool, title: Strin
 				btn_play_stage.set("disabled", false)
 				btn_play_stage.set("button_text", "VER MAPAS")
 		elif _selected_index == 6 and _nav_state == NavState.OVERVIEW:
-			map_status_label.text = "VILA PRUDENTE · DISPONÍVEL · 1 MAPA"
+			map_status_label.text = "VILA PRUDENTE · DISPONÍVEL · 4 MAPAS"
 			map_status_label.modulate = Color(0.0, 0.94, 1.0, 1.0)
 			if status_dot != null:
 				status_dot.color = Color(0.0, 0.94, 1.0, 1.0)
@@ -1175,7 +1252,7 @@ func _select_stage2_map(index: int, play_sound: bool = true, animate_camera: boo
 	if narrative_title != null:
 		narrative_title.text = str(cfg["title"])
 	if narrative_synopsis != null:
-		narrative_synopsis.text = str(cfg.get("subtitle", ""))
+		narrative_synopsis.text = str(cfg.get("synopsis", cfg.get("subtitle", "")))
 	if narrative_objective != null:
 		narrative_objective.text = "OBJETIVO: " + str(cfg.get("objective", "Avançar para o próximo setor."))
 	if narrative_state_badge != null:
@@ -1254,7 +1331,7 @@ func _select_stage3_map(index: int, play_sound: bool = true, animate_camera: boo
 	if narrative_title != null:
 		narrative_title.text = str(cfg["title"])
 	if narrative_synopsis != null:
-		narrative_synopsis.text = str(cfg.get("subtitle", ""))
+		narrative_synopsis.text = str(cfg.get("synopsis", cfg.get("subtitle", "")))
 	if narrative_objective != null:
 		narrative_objective.text = "OBJETIVO: " + str(cfg.get("objective", "Avançar para o próximo setor."))
 	if narrative_state_badge != null:

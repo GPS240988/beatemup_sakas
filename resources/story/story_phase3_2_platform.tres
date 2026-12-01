@@ -8,24 +8,8 @@ script = ExtResource("1_event")
 id = "phase3_2_platform_dialogue"
 event_type = "dialogue"
 image_path = "res://assets/backgrounds/maps/fase3/Fase3-2.webp"
-texts = Array[String]([
-	"Foi aqui. Exatamente aqui.",
-	"A marca apareceu com o clarão...",
-	"É a posição que você lembra?",
-	"É. Eu não esqueci.",
-	"Não há corpo. Só a imagem do instante que você viu.",
-	"Como é que uma lembrança dessas aparece no chão?",
-	"Ainda não sabemos. Vamos entender primeiro o que ela está mostrando."
-])
-speakers = Array[String]([
-	"ALESSANDRO",
-	"JULIANA",
-	"GUILHERME",
-	"ALESSANDRO",
-	"GABRIEL",
-	"ANDRÉ",
-	"GUILHERME"
-])
+texts = Array[String](["Foi aqui. Exatamente aqui.", "A marca apareceu com o clarão...", "É a posição que você lembra?", "É. Eu não esqueci.", "Não há corpo. Só a imagem do instante que você viu.", "Acho que vi essa mesma marca dentro do metrô que acabou de chegar."])
+speakers = Array[String](["ALESSANDRO", "JULIANA", "GUILHERME", "ALESSANDRO", "GABRIEL", "ANDRÉ"])
 duration_per_text = 4.5
 entry_effect = "quick_dialogue_crossfade"
 exit_effect = "fade_out"
