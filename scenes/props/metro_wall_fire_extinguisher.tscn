@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[node name="MetroWallFireExtinguisherMount" type="Node2D"]
+y_sort_enabled = true
+z_index = -1
+
+[node name="Backplate" type="Polygon2D" parent="."]
+color = Color(0.13, 0.16, 0.18, 1)
+polygon = PackedVector2Array(-18, -118, 18, -118, 18, -3, -18, -3)
+
+[node name="PlateFace" type="Polygon2D" parent="."]
+color = Color(0.27, 0.31, 0.33, 1)
+polygon = PackedVector2Array(-14, -114, 14, -114, 14, -7, -14, -7)
+
+[node name="PlateHighlight" type="Polygon2D" parent="."]
+color = Color(0.48, 0.55, 0.57, 1)
+polygon = PackedVector2Array(-13, -111, -10, -111, -10, -10, -13, -10)
+
+[node name="UpperRetainer" type="Polygon2D" parent="."]
+color = Color(0.56, 0.62, 0.64, 1)
+polygon = PackedVector2Array(-23, -101, 23, -101, 23, -93, 15, -93, 15, -97, -15, -97, -15, -93, -23, -93)
+
+[node name="LowerRetainer" type="Polygon2D" parent="."]
+color = Color(0.48, 0.54, 0.56, 1)
+polygon = PackedVector2Array(-23, -43, 23, -43, 23, -35, 15, -35, 15, -39, -15, -39, -15, -35, -23, -35)
+
+[node name="UpperBoltLeft" type="Polygon2D" parent="."]
+color = Color(0.72, 0.76, 0.77, 1)
+polygon = PackedVector2Array(-12, -110, -9, -107, -12, -104, -15, -107)
+
+[node name="UpperBoltRight" type="Polygon2D" parent="."]
+color = Color(0.72, 0.76, 0.77, 1)
+polygon = PackedVector2Array(12, -110, 15, -107, 12, -104, 9, -107)

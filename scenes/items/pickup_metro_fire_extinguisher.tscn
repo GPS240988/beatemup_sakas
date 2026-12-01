@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://scripts/items/held_item_pickup.gd" id="1_pickup_script"]
+[ext_resource type="Script" path="res://scripts/items/metro_grounded_pickup.gd" id="1_pickup_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/Itens/metro_fire_extinguisher.png" id="2_extinguisher_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pickup"]

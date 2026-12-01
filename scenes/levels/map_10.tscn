@@ -1,18 +1,77 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://lolytr350bst"]
 
 [ext_resource type="PackedScene" path="res://scenes/levels/map_9.tscn" id="1_map9_base"]
-[ext_resource type="Script" path="res://scripts/levels/map_10.gd" id="2_map10_script"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/maps/fase3/Fase3-2.webp" id="3_platform_bg"]
+[ext_resource type="Script" uid="uid://bxodreiwwhgfd" path="res://scripts/levels/map_10.gd" id="2_map10_script"]
+[ext_resource type="Texture2D" uid="uid://d32bq1amlnr6l" path="res://assets/backgrounds/maps/fase3/Fase3-2.webp" id="3_platform_bg"]
+[ext_resource type="NavigationPolygon" path="res://scenes/levels/map_10_navpoly.tres" id="4_platform_nav"]
+[ext_resource type="PackedScene" uid="uid://7nwbc888574g" path="res://scenes/items/coca_pickup.tscn" id="5_coca_pickup"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup_metro_umbrella.tscn" id="6_umbrella_weapon_pickup"]
+[ext_resource type="PackedScene" path="res://scenes/props/metro_wall_fire_extinguisher.tscn" id="7_wall_mount"]
 
-[node name="Map10" instance=ExtResource("1_map9_base")]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_escalator_block"]
+size = Vector2(380, 108)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_left_pillar_block"]
+size = Vector2(118, 126)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_right_pillar_block"]
+size = Vector2(104, 126)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform_doors_block"]
+size = Vector2(1446, 40)
+
+[node name="Map10" unique_id=1849868153 instance=ExtResource("1_map9_base")]
 script = ExtResource("2_map10_script")
-stage_number = 3
 section_number = 2
 map_name = "Estágio 03 - A Plataforma"
 map_index = 10
-map_group = "fase3"
-next_map_scene_path = ""
-victory_scene_path = "res://scenes/ui/map_menu.tscn"
 
 [node name="Far" parent="Background" index="0"]
 texture = ExtResource("3_platform_bg")
+
+[node name="NavigationRegion2D" parent="." index="2"]
+navigation_polygon = ExtResource("4_platform_nav")
+
+[node name="PlatformCollision" type="StaticBody2D" parent="StaticWorld" index="1" unique_id=1142665286]
+collision_layer = 2
+
+[node name="EscalatorBlocker" type="CollisionShape2D" parent="StaticWorld/PlatformCollision" index="0" unique_id=50007370]
+position = Vector2(190, 488)
+shape = SubResource("RectangleShape2D_escalator_block")
+
+[node name="LeftPillarBlocker" type="CollisionShape2D" parent="StaticWorld/PlatformCollision" index="1" unique_id=559863629]
+position = Vector2(443, 482)
+shape = SubResource("RectangleShape2D_left_pillar_block")
+
+[node name="RightPillarBlocker" type="CollisionShape2D" parent="StaticWorld/PlatformCollision" index="2" unique_id=426258330]
+position = Vector2(1405, 482)
+shape = SubResource("RectangleShape2D_right_pillar_block")
+
+[node name="PlatformDoorsBlocker" type="CollisionShape2D" parent="StaticWorld/PlatformCollision" index="3" unique_id=666336351]
+position = Vector2(1325, 508)
+shape = SubResource("RectangleShape2D_platform_doors_block")
+
+[node name="MetroFireExtinguisherPickup" parent="World/Props/StaticProps" index="0"]
+position = Vector2(1489, 493)
+pickup_depth_tolerance = 80.0
+
+[node name="MetroUmbrellaPickup" parent="World/Props/StaticProps" index="1"]
+position = Vector2(476.99997, 565)
+rotation = 0.15707964
+
+[node name="MetroUmbrellaPickupSecond" parent="World/Props/StaticProps" index="2" unique_id=1187777590 instance=ExtResource("6_umbrella_weapon_pickup")]
+position = Vector2(907, 545)
+rotation = -0.15707964
+
+[node name="MetroWallFireExtinguisherMount" parent="World/Props/StaticProps" index="3" unique_id=2146996218 instance=ExtResource("7_wall_mount")]
+position = Vector2(1487, 492)
+
+[node name="MetroTrashBin" parent="World/Props/Destructibles" index="0"]
+position = Vector2(356, 564)
+drop_item_scene = ExtResource("5_coca_pickup")
+
+[node name="PreacherEnemy_02" parent="World/Actors/Enemies" index="1"]
+position = Vector2(1211, 603)
+
+[node name="PreacherEnemy_03" parent="World/Actors/Enemies" index="2"]
+position = Vector2(1689, 575)

@@ -1,0 +1,12 @@
+[gd_resource type="NavigationPolygon" format=3]
+
+[resource]
+vertices = PackedVector2Array(
+	32, 542,
+	2016, 542,
+	2016, 684,
+	32, 684
+)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+outlines = Array[PackedVector2Array]([PackedVector2Array(32, 542, 2016, 542, 2016, 684, 32, 684)])
+agent_radius = 12.0

@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/Itens/metro_umbrella.png" id="1_umbrella"]
+
+[node name="MetroUmbrellaProp" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Shadow" type="Polygon2D" parent="."]
+color = Color(0.05, 0.06, 0.1, 0.38)
+polygon = PackedVector2Array(-16, 0, -9, -4, 0, -5, 9, -4, 16, 0, 9, 4, 0, 5, -9, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(0, -42)
+rotation = -0.16
+scale = Vector2(0.36, 0.36)
+texture = ExtResource("1_umbrella")

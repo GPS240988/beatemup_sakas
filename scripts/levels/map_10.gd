@@ -1,11 +1,11 @@
 extends BaseLevel
 
 ## Map 10 — Estação Vila Prudente: A Plataforma (Estágio 3, Fase 3-2).
-## A abertura apresenta o diálogo oficial da manifestação temporal no piso.
-## A marca visual é narrativa e não está gravada no background.
+## Mantém a abertura narrativa e configura props/caminhabilidade próprios da plataforma.
 
 const PLATFORM_SEQUENCE_PATH: String = "res://resources/story/story_phase3_2_platform.tres"
 const PLATFORM_DIRECTOR_PATH: String = "res://scenes/ui/narrative_director_stage3_platform.tscn"
+const PLATFORM_NAV_POLYGON: NavigationPolygon = preload("res://scenes/levels/map_10_navpoly.tres")
 
 var _opening_flow_pending: bool = false
 var _opening_tree_was_paused: bool = false
@@ -20,13 +20,11 @@ func _ready() -> void:
 	next_map_scene_path = ""
 	victory_scene_path = "res://scenes/ui/map_menu.tscn"
 
-	# A Plataforma é um trecho de investigação e revelação; não herda o combate
-	# de entrada do Map 9. Remoção síncrona antes da inicialização do BaseLevel.
-	var enemies: Node = get_node_or_null("World/Actors/Enemies")
-	if enemies != null:
-		for enemy in enemies.get_children():
-			enemies.remove_child(enemy)
-			enemy.free()
+	_remove_inherited_stage3_enemies()
+
+	var navigation_region: NavigationRegion2D = get_node_or_null("NavigationRegion2D") as NavigationRegion2D
+	if navigation_region != null:
+		navigation_region.navigation_polygon = PLATFORM_NAV_POLYGON
 
 	super._ready()
 
@@ -34,6 +32,16 @@ func _ready() -> void:
 		hud.label_level_name.text = "FASE 3-2 · ESTAÇÃO VILA PRUDENTE — A PLATAFORMA"
 
 	_start_platform_narrative()
+
+
+func _remove_inherited_stage3_enemies() -> void:
+	var enemies: Node = get_node_or_null("World/Actors/Enemies")
+	if enemies == null:
+		return
+	for enemy: Node in enemies.get_children():
+		enemies.remove_child(enemy)
+		enemy.free()
+
 
 
 func _start_platform_narrative() -> void:
