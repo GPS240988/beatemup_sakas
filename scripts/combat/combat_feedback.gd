@@ -8,6 +8,7 @@ extends RefCounted
 const ObjectPoolClass = preload("res://scripts/core/object_pool.gd")
 
 const SPARK_LIFETIME: float = 0.22
+const SFX_GIRL_POWER_DANO: String = "res://assets/audio/sfx/girl_power_hurt_funny.wav"
 
 
 ## Aplica Hitstop controlado no atacante e na vítima sem travar o SceneTree nem o HUD
@@ -241,6 +242,11 @@ static func play_gabriel_handling(context_node: Node) -> AudioStreamPlayer:
 
 ## Reproduz o som de dor / reação a golpe dos inimigos de rua
 static func play_enemy_hurt_sound(context_node: Node) -> void:
+	if context_node != null:
+		var scr: Script = context_node.get_script() as Script
+		if scr != null and scr.resource_path.ends_with("/girl_power_enemy.gd"):
+			play_sound(context_node, SFX_GIRL_POWER_DANO, -0.5, 0.14)
+			return
 	var path := SFX_INIMIGO_DANO_1 if _hurt_toggle else SFX_INIMIGO_DANO_2
 	_hurt_toggle = not _hurt_toggle
 	play_sound(context_node, path, -1.5, 0.06)
