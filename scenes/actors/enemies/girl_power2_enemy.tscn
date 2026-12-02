@@ -1,0 +1,132 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/girl_power2_enemy.gd" id="1_girl_power2_script"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="2_health_script"]
+[ext_resource type="Script" path="res://scripts/components/melee_attack.gd" id="3_melee_script"]
+[ext_resource type="SpriteFrames" path="res://scenes/actors/enemies/girl_power2_enemy_frames.tres" id="4_girl_power2_frames"]
+[ext_resource type="Script" path="res://scripts/combat/impact_zones.gd" id="5_impact_zones"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_feet"]
+radius = 12.0
+height = 54.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hitbox"]
+size = Vector2(126, 72)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
+size = Vector2(56, 198)
+
+[node name="GirlPower2Enemy" type="CharacterBody2D" groups=["actors", "damageable", "enemies"]]
+y_sort_enabled = true
+collision_mask = 2
+motion_mode = 1
+script = ExtResource("1_girl_power2_script")
+display_name = "GIRL POWER"
+archetype = 0
+palette_variant = -1
+primary_palette_source_hue = 358.0
+primary_palette_hue_tolerance = 10.0
+palette_min_saturation = 0.72
+preserve_original_palette_colors = false
+speed_x = 175.0
+speed_y = 122.0
+attack_horizontal_distance = 142.0
+attack_depth_tolerance = 30.0
+attack_windup_seconds = 0.26
+attack_cooldown = 1.05
+recovery_duration = 0.40
+hurt_duration = 0.20
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -9)
+rotation = 1.5707963
+shape = SubResource("CapsuleShape2D_feet")
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="."]
+path_desired_distance = 15.0
+target_desired_distance = 25.0
+avoidance_enabled = true
+radius = 12.0
+neighbor_distance = 150.0
+max_neighbors = 8
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_health_script")
+max_health = 110.0
+current_health = 110.0
+
+[node name="MeleeAttack" type="Node2D" parent="."]
+script = ExtResource("3_melee_script")
+damage = 14.0
+horizontal_range = 124.0
+depth_tolerance = 28.0
+active_duration = 0.16
+recovery_duration = 0.40
+attack_cooldown = 1.05
+knockback_force = 110.0
+hitstun_duration = 0.20
+can_knockdown = false
+impact_profile = "punch"
+hitbox_offset_y = -125.0
+target_group = "player"
+can_hit_props = false
+check_obstacles = true
+obstacle_collision_mask = 2
+
+[node name="HitboxArea" type="Area2D" parent="MeleeAttack"]
+position = Vector2(62, -125)
+collision_layer = 8
+collision_mask = 4
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MeleeAttack/HitboxArea"]
+shape = SubResource("RectangleShape2D_hitbox")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+position = Vector2(0, -113)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("RectangleShape2D_hurtbox")
+
+[node name="ImpactZones" type="Node2D" parent="."]
+script = ExtResource("5_impact_zones")
+profile = 2
+
+[node name="Head" type="Marker2D" parent="ImpactZones"]
+position = Vector2(0, -182.5)
+
+[node name="UpperTorso" type="Marker2D" parent="ImpactZones"]
+position = Vector2(0, -130)
+
+[node name="LowerTorso" type="Marker2D" parent="ImpactZones"]
+position = Vector2(0, -80)
+
+[node name="Legs" type="Marker2D" parent="ImpactZones"]
+position = Vector2(0, -27.5)
+
+[node name="FloatingHealthBar" type="ProgressBar" parent="."]
+visible = false
+offset_left = -38.0
+offset_top = -246.0
+offset_right = 38.0
+offset_bottom = -238.0
+value = 100.0
+show_percentage = false
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Shadow" type="Polygon2D" parent="Visual"]
+color = Color(0.08, 0.08, 0.12, 0.45)
+polygon = PackedVector2Array(-38, 0, -26, -8, 0, -11, 26, -8, 38, 0, 26, 8, 0, 11, -26, 8)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual"]
+texture_filter = 1
+position = Vector2(0, -120)
+scale = Vector2(0.8, 0.8)
+sprite_frames = ExtResource("4_girl_power2_frames")
+animation = &"idle"
+autoplay = "idle"

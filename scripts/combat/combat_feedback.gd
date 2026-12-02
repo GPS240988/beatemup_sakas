@@ -285,14 +285,21 @@ static func play_gabriel_handling(context_node: Node) -> AudioStreamPlayer:
 static func play_enemy_hurt_sound(context_node: Node) -> void:
 	if context_node != null:
 		var enemy_script: Script = context_node.get_script() as Script
-		if enemy_script != null and enemy_script.resource_path.ends_with("/girl_power_enemy.gd"):
+		if enemy_script != null and (
+			enemy_script.resource_path.ends_with("/girl_power_enemy.gd")
+			or enemy_script.resource_path.ends_with("/girl_power2_enemy.gd")
+		):
 			var active_scene: Node = context_node.get_tree().current_scene if context_node.get_tree() != null else null
 			var scene_script: Script = active_scene.get_script() as Script if active_scene != null else null
-			var is_map10: bool = scene_script != null and scene_script.resource_path.ends_with("/map_10.gd")
+			var is_stage3_metro: bool = scene_script != null and (
+				scene_script.resource_path.ends_with("/map_10.gd")
+				or scene_script.resource_path.ends_with("/map_10_train_depth.gd")
+				or scene_script.resource_path.ends_with("/map_11.gd")
+			)
 			# A condição depende do mapa e do script da inimiga, não do nome/nó
 			# original: Girl Power criadas pela onda de reforço usam esta mesma rota.
-			var girl_power_sfx: String = SFX_GIRL_POWER_SHARED_DANO if is_map10 else SFX_GIRL_POWER_DANO
-			play_sound(context_node, girl_power_sfx, -0.5, 0.14)
+			var girl_power_sfx: String = SFX_GIRL_POWER_SHARED_DANO if is_stage3_metro else SFX_GIRL_POWER_DANO
+			play_sound(context_node, girl_power_sfx, -0.5, 0.04)
 			return
 	var path := SFX_INIMIGO_DANO_1 if _hurt_toggle else SFX_INIMIGO_DANO_2
 	_hurt_toggle = not _hurt_toggle

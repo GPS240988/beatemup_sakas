@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://lolytr350bst"]
 
 [ext_resource type="PackedScene" path="res://scenes/levels/map_9.tscn" id="1_map9_base"]
-[ext_resource type="Script" path="res://scripts/levels/map_10_train_depth.gd" id="2_map10_script"]
+[ext_resource type="Script" path="res://scripts/levels/map_10_platform_incident_hook.gd" id="2_map10_script"]
 [ext_resource type="Texture2D" uid="uid://d32bq1amlnr6l" path="res://assets/backgrounds/maps/fase3/Fase3-2.webp" id="3_platform_bg"]
 [ext_resource type="NavigationPolygon" path="res://scenes/levels/map_10_navpoly.tres" id="4_platform_nav"]
 [ext_resource type="PackedScene" uid="uid://7nwbc888574g" path="res://scenes/items/coca_pickup.tscn" id="5_coca_pickup"]

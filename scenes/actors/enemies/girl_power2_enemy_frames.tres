@@ -1,0 +1,91 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_idle_00.png" id="1_idle_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_walk_00.png" id="2_walk_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_walk_01.png" id="3_walk_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_dash_00.png" id="4_dash_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_punch_00.png" id="5_punch_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_guard_00.png" id="6_guard_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_kick_00.png" id="7_kick_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_crouch_00.png" id="8_crouch_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_hurt_00.png" id="9_hurt_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_jump_kick_00.png" id="10_jump_kick_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_sweep_00.png" id="11_sweep_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_fall_00.png" id="12_fall_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_death_00.png" id="13_death_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_getup_00.png" id="14_getup_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_getup_01.png" id="15_getup_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/inimigos/girl_power2/frames/girl_power2_getup_02.png" id="16_getup_02"]
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("8_crouch_00")}],
+"loop": false,
+"name": &"crouch",
+"speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("4_dash_00")}],
+"loop": true,
+"name": &"dash",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("13_death_00")}],
+"loop": false,
+"name": &"death",
+"speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("13_death_00")}],
+"loop": true,
+"name": &"downed",
+"speed": 5.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("12_fall_00")}],
+"loop": false,
+"name": &"fall",
+"speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("14_getup_00")}, {"duration": 1.0, "texture": ExtResource("15_getup_01")}, {"duration": 1.0, "texture": ExtResource("16_getup_02")}, {"duration": 1.0, "texture": ExtResource("1_idle_00")}],
+"loop": false,
+"name": &"getup",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("6_guard_00")}],
+"loop": true,
+"name": &"guard",
+"speed": 6.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("9_hurt_00")}],
+"loop": false,
+"name": &"hurt",
+"speed": 9.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("1_idle_00")}],
+"loop": true,
+"name": &"idle",
+"speed": 5.5
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("10_jump_kick_00")}],
+"loop": false,
+"name": &"jump_kick",
+"speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("6_guard_00")}, {"duration": 1.0, "texture": ExtResource("7_kick_00")}, {"duration": 1.0, "texture": ExtResource("6_guard_00")}],
+"loop": false,
+"name": &"kick",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("6_guard_00")}, {"duration": 1.0, "texture": ExtResource("5_punch_00")}, {"duration": 1.0, "texture": ExtResource("1_idle_00")}],
+"loop": false,
+"name": &"punch",
+"speed": 11.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("8_crouch_00")}, {"duration": 1.0, "texture": ExtResource("11_sweep_00")}, {"duration": 1.0, "texture": ExtResource("16_getup_02")}],
+"loop": false,
+"name": &"sweep",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("2_walk_00")}, {"duration": 1.0, "texture": ExtResource("1_idle_00")}, {"duration": 1.0, "texture": ExtResource("3_walk_01")}, {"duration": 1.0, "texture": ExtResource("1_idle_00")}],
+"loop": true,
+"name": &"walk",
+"speed": 8.0
+}]

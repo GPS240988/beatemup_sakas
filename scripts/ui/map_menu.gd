@@ -141,24 +141,13 @@ const STAGE3_MAP_CONFIGS: Array[Dictionary] = [
 	{
 		"id": "3-3",
 		"map_num": 11,
-		"title": "AS CATRACAS",
-		"tag": "3-3 · BALDEAÇÃO",
+		"title": "INTERIOR DO METRÔ",
+		"tag": "3-3 · O VAGÃO",
 		"pos_ratio": Vector2(0.7734, 0.3935), # (1485, 425)
 		"scene": "res://scenes/levels/map_11.tscn",
-		"subtitle": "Estação Vila Prudente · Acesso e composição da Linha 2-Verde",
-		"synopsis": "Alessandro refaz o trajeto pelos acessos da estação enquanto o grupo segue os vestígios luminosos dentro da Linha 2-Verde.",
-		"objective": "Acompanhar os vestígios da manifestação ao longo da travessia pelo metrô."
-	},
-	{
-		"id": "3-4",
-		"map_num": 12,
-		"title": "O VAGÃO",
-		"tag": "3-4 · O VAGÃO",
-		"pos_ratio": Vector2(0.8333, 0.3657), # (1600, 395)
-		"scene": "res://scenes/levels/map_12.tscn",
 		"subtitle": "Interior do Metrô · Confronto final e pista do Reencontro",
-		"synopsis": "Dentro do vagão em movimento, o grupo enfrenta rivais no corredor central e capta uma interferência no áudio pronunciando a palavra 'Reencontro'.",
-		"objective": "Abrir caminho pelo vagão e investigar a pista final do Estágio 03."
+		"synopsis": "Dentro do vagão em movimento, o grupo enfrenta novas lutadoras ágeis no corredor central e descobre a pista sobre o Reencontro.",
+		"objective": "Derrotar todas as adversárias no vagão e revelar a pista final do Estágio 03."
 	}
 ]
 
@@ -226,8 +215,7 @@ const STAGE2_ROUTE_SEGMENTS: Array[Array] = [
 
 const STAGE3_ROUTE_SEGMENTS: Array[Array] = [
 	[Vector2(1255, 365), Vector2(1312, 380), Vector2(1370, 395)],
-	[Vector2(1370, 395), Vector2(1428, 410), Vector2(1485, 425)],
-	[Vector2(1485, 425), Vector2(1542, 410), Vector2(1600, 395)]
+	[Vector2(1370, 395), Vector2(1428, 410), Vector2(1485, 425)]
 ]
 
 const OVERVIEW_STAGE2_TO_3_SEGMENT: Array[Vector2] = [
@@ -1176,7 +1164,7 @@ func _update_footer_status(unlocked: bool, done: bool, bonus: bool, title: Strin
 				btn_play_stage.set("disabled", false)
 				btn_play_stage.set("button_text", "VER MAPAS")
 		elif _selected_index == 6 and _nav_state == NavState.OVERVIEW:
-			map_status_label.text = "VILA PRUDENTE · DISPONÍVEL · 4 MAPAS"
+			map_status_label.text = "VILA PRUDENTE · DISPONÍVEL · 3 MAPAS"
 			map_status_label.modulate = Color(0.0, 0.94, 1.0, 1.0)
 			if status_dot != null:
 				status_dot.color = Color(0.0, 0.94, 1.0, 1.0)
