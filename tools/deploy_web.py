@@ -68,7 +68,7 @@ def ensure_godot_web_export():
                 for root, _, files in os.walk(check_dir):
                     for f in files:
                         fp = Path(root) / f
-                        if fp.suffix in ('.tscn', '.gd', '.tres') and fp.stat().st_mtime > pck_mtime:
+                        if fp.suffix in ('.tscn', '.gd', '.tres', '.png', '.webp', '.svg', '.ttf', '.mp3', '.wav', '.ogg', '.ogv', '.gdshader', '.import', '.cfg') and fp.stat().st_mtime > pck_mtime:
                             sources_newer = True
                             break
                     if sources_newer:

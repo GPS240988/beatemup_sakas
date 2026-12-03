@@ -8,7 +8,7 @@ const PLAYER_START: Vector2 = Vector2(180.0, 585.0)
 const WALKABLE_TOP: float = 440.0
 const WALKABLE_BOTTOM: float = 680.0
 
-const PIZZA_BRAWLER_SCENE: PackedScene = preload("res://scenes/actors/enemies/pizza_brawler.tscn")
+const PIZZA_BRAWLER_SCENE_PATH: String = "res://scenes/actors/enemies/pizza_brawler.tscn"
 const BATHROOM_DOOR_POS: Vector2 = Vector2(1935.0, 444.0)
 
 const BATHROOM_WAVE_SPECS: Array[Dictionary] = [
@@ -68,11 +68,11 @@ const SEATED_VICTORY_CAST: Array[Dictionary] = [
 	},
 ]
 
-const PIZZA_PROP_TEXTURE: Texture2D = preload("res://assets/sprites/props/happen/pizza.png")
+const PIZZA_PROP_TEXTURE_PATH: String = "res://assets/sprites/props/happen/pizza.png"
 const COCA_PICKUP_SCENE: PackedScene = preload("res://scenes/items/coca_pickup.tscn")
 const PIZZA_SLICE_PICKUP_SCRIPT: Script = preload("res://scripts/items/pizza_slice_pickup.gd")
 const MAP7_HAPPEN_FINALE_SCRIPT: Script = preload("res://scripts/events/map7_happen_finale.gd")
-const GARCONETE_FRAMES: SpriteFrames = preload("res://scenes/actors/npc/garconete_frames.tres")
+const GARCONETE_FRAMES_PATH: String = "res://scenes/actors/npc/garconete_frames.tres"
 const GABRIEL_SPRITE_FRAMES: SpriteFrames = preload("res://resources/characters/gabriel_sprite_frames.tres")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/actors/player/player.tscn")
 const TAPA_SFX: String = "res://assets/audio/sfx/tapa_alessandro.wav"
@@ -216,7 +216,7 @@ func _spawn_garconete_at_counter() -> void:
 
 	_garconete_anim = AnimatedSprite2D.new()
 	_garconete_anim.name = "AnimatedSprite2D"
-	_garconete_anim.sprite_frames = GARCONETE_FRAMES
+	_garconete_anim.sprite_frames = ResourceLoader.load(GARCONETE_FRAMES_PATH) as SpriteFrames if ResourceLoader.exists(GARCONETE_FRAMES_PATH) else null
 	_garconete_anim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_garconete_anim.scale = Vector2(-0.80, 0.80)
 	_garconete_anim.position = Vector2(0.0, -112.0)
@@ -300,10 +300,11 @@ func trigger_bathroom_respawn_wave() -> void:
 
 
 func _spawn_single_bathroom_enemy(spec: Dictionary, enemies_container: Node) -> void:
-	if not is_instance_valid(enemies_container) or PIZZA_BRAWLER_SCENE == null:
+	var pizza_scene: PackedScene = ResourceLoader.load(PIZZA_BRAWLER_SCENE_PATH) as PackedScene if ResourceLoader.exists(PIZZA_BRAWLER_SCENE_PATH) else null
+	if not is_instance_valid(enemies_container) or pizza_scene == null:
 		return
 
-	var brawler := PIZZA_BRAWLER_SCENE.instantiate() as PizzaBrawler
+	var brawler := pizza_scene.instantiate() as PizzaBrawler
 	if brawler == null:
 		return
 
@@ -712,7 +713,7 @@ func _spawn_victory_pizza_stack() -> void:
 
 	var pizza_sprite := Sprite2D.new()
 	pizza_sprite.name = "Sprite2D"
-	pizza_sprite.texture = PIZZA_PROP_TEXTURE
+	pizza_sprite.texture = ResourceLoader.load(PIZZA_PROP_TEXTURE_PATH) as Texture2D if ResourceLoader.exists(PIZZA_PROP_TEXTURE_PATH) else null
 	pizza_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	pizza_sprite.scale = Vector2(0.40, 0.40)
 	# Base da pilha pousando exatamente no solo (altura 300 * 0.40 = 120px, offset vertical -60px)

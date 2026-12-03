@@ -70,7 +70,8 @@ func _ready() -> void:
 	set_process_unhandled_input(true)
 
 	_resolve_target_scene()
-	_request_threaded_load()
+	if _are_target_packs_ready():
+		_request_threaded_load()
 	_setup_scaling()
 	_load_background_and_patches()
 	_setup_path()
@@ -126,6 +127,16 @@ func _resolve_target_scene() -> void:
 			target_scene_path = DEFAULT_BONUS_SCENE
 		else:
 			target_scene_path = DEFAULT_CREDITS_SCENE
+
+
+func _are_target_packs_ready() -> bool:
+	var pack_mgr = get_node_or_null("/root/PackManager")
+	if pack_mgr == null or not pack_mgr.has_method("get_required_packs_for_scene"):
+		return true
+	for pid in pack_mgr.call("get_required_packs_for_scene", target_scene_path):
+		if not pack_mgr.is_pack_mounted(str(pid)):
+			return false
+	return true
 
 
 func _request_threaded_load() -> void:
@@ -298,6 +309,12 @@ func _start_transition_sequence() -> void:
 	_is_animating = false
 	if _bob_tween != null and _bob_tween.is_valid():
 		_bob_tween.kill()
+
+	var pack_mgr = get_node_or_null("/root/PackManager")
+	if pack_mgr != null and pack_mgr.has_method("ensure_packs_for_scene_async"):
+		await pack_mgr.ensure_packs_for_scene_async(target_scene_path)
+		if not is_inside_tree() or get_tree() == null:
+			return
 
 	if _threaded_load_started:
 		var loaded_scene: PackedScene = await _await_threaded_scene()

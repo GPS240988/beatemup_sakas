@@ -20,15 +20,9 @@ const Map5TruckAttackStoneClass = preload("res://scripts/events/map5_truck_attac
 const StandardDialogueBoxClass = preload("res://scripts/ui/standard_dialogue_box.gd")
 const CombatFeedbackClass = preload("res://scripts/combat/combat_feedback.gd")
 
-const TRUCK_SHEET: Texture2D = preload(
-	"res://assets/sprites/stage2/truck_attack_sequence/truck/truck_spritesheet.png"
-)
-const TRUCK_FULL_TEXTURE: Texture2D = preload(
-	"res://assets/sprites/stage2/truck_attack_sequence/truck/truck_full.png"
-)
-const TRUCK_BED_FOREGROUND_TEXTURE: Texture2D = preload(
-	"res://assets/sprites/stage2/truck_attack_sequence/truck/truck_bed_foreground.png"
-)
+const TRUCK_SHEET_PATH: String = "res://assets/sprites/stage2/truck_attack_sequence/truck/truck_spritesheet.png"
+const TRUCK_FULL_TEXTURE_PATH: String = "res://assets/sprites/stage2/truck_attack_sequence/truck/truck_full.png"
+const TRUCK_BED_FOREGROUND_TEXTURE_PATH: String = "res://assets/sprites/stage2/truck_attack_sequence/truck/truck_bed_foreground.png"
 const GUILHERME_PORTRAIT: Texture2D = preload(
 	"res://assets/ui/hud/portraits/portrait_guilherme.png"
 )
@@ -212,7 +206,7 @@ func _spawn_truck_and_punks() -> void:
 	# trilho traseiro, piso da caçamba e rodas.
 	_truck_full_sprite = Sprite2D.new()
 	_truck_full_sprite.name = "FullTruckParkedSprite"
-	_truck_full_sprite.texture = TRUCK_FULL_TEXTURE
+	_truck_full_sprite.texture = ResourceLoader.load(TRUCK_FULL_TEXTURE_PATH) as Texture2D if ResourceLoader.exists(TRUCK_FULL_TEXTURE_PATH) else null
 	_truck_full_sprite.centered = true
 	_truck_full_sprite.position = Vector2(0.0, TRUCK_FULL_VISUAL_OFFSET_Y)
 	_truck_full_sprite.scale = Vector2.ONE * TRUCK_FULL_SCALE
@@ -246,7 +240,7 @@ func _spawn_truck_and_punks() -> void:
 	# Garante a oclusão natural da lateral da caminhonete, mantendo silhuetas heróicas de tronco e arremesso.
 	_truck_bed_foreground_sprite = Sprite2D.new()
 	_truck_bed_foreground_sprite.name = "TruckBedForegroundSprite"
-	_truck_bed_foreground_sprite.texture = TRUCK_BED_FOREGROUND_TEXTURE
+	_truck_bed_foreground_sprite.texture = ResourceLoader.load(TRUCK_BED_FOREGROUND_TEXTURE_PATH) as Texture2D if ResourceLoader.exists(TRUCK_BED_FOREGROUND_TEXTURE_PATH) else null
 	_truck_bed_foreground_sprite.centered = true
 	_truck_bed_foreground_sprite.position = Vector2(0.0, TRUCK_FULL_VISUAL_OFFSET_Y)
 	_truck_bed_foreground_sprite.scale = Vector2.ONE * TRUCK_FULL_SCALE
@@ -260,11 +254,12 @@ func _spawn_truck_and_punks() -> void:
 
 func _build_truck_frames() -> SpriteFrames:
 	var frames := SpriteFrames.new()
+	var truck_sheet: Texture2D = ResourceLoader.load(TRUCK_SHEET_PATH) as Texture2D if ResourceLoader.exists(TRUCK_SHEET_PATH) else null
 	for i in _truck_animation_names.size():
 		var row: int = i / 4
 		var col: int = i % 4
 		var atlas := AtlasTexture.new()
-		atlas.atlas = TRUCK_SHEET
+		atlas.atlas = truck_sheet
 		atlas.region = Rect2(
 			float(col * TRUCK_CELL_SIZE.x),
 			float(row * TRUCK_CELL_SIZE.y),

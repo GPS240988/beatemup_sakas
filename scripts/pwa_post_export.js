@@ -166,6 +166,14 @@ function updateServiceWorker(version) {
 		}
 	}
 
+	// 6. Fallback seguro de resolução de caminho local mesmo sem header referrer (PWA standalone/mobile)
+	if (!content.includes('// SAKAS_SAFE_LOCAL_URL')) {
+		content = content.replace(
+			/const\s+local\s*=\s*url\.startsWith\(base\)\s*\?\s*url\.replace\(base,\s*''\)\s*:\s*'';/,
+			"// SAKAS_SAFE_LOCAL_URL\n\t\tconst local = (base && url.startsWith(base)) ? url.replace(base, '') : (url.startsWith(self.location.origin + '/') ? url.slice(self.location.origin.length + 1).split('?')[0] : '');"
+		);
+	}
+
 	fs.writeFileSync(swFile, content, 'utf8');
 	console.log(`[PWA Build] public/index.service.worker.js atualizado com CACHE_VERSION = '${version}'`);
 }

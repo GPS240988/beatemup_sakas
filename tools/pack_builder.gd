@@ -43,7 +43,7 @@ const PACK_DEFINITIONS: Dictionary = {
 			"res://assets/backgrounds/intro_cena07.webp"
 		],
 		"dirs": [
-			"res://assets/story"
+			"res://assets/story/map_1"
 		]
 	},
 	"stage1": {
@@ -56,6 +56,7 @@ const PACK_DEFINITIONS: Dictionary = {
 		"dirs": [
 			"res://assets/backgrounds/maps/fase1",
 			"res://assets/backgrounds/maps/bonus1",
+			"res://assets/backgrounds/maps/carregar",
 			"res://assets/videos/stage1",
 			"res://assets/videos/creditos",
 			"res://assets/sprites/characters/sergio",

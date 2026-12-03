@@ -16,6 +16,13 @@ var _is_transitioning: bool = false
 
 
 func _ready() -> void:
+	var pack_mgr = get_node_or_null("/root/PackManager")
+	if pack_mgr != null and pack_mgr.has_method("ensure_pack_loaded_async"):
+		await pack_mgr.ensure_pack_loaded_async("story_cinematics")
+		await pack_mgr.ensure_pack_loaded_async("audio_bgm")
+		if not is_inside_tree():
+			return
+
 	if narrative_director != null:
 		narrative_director.sequence_completed.connect(_on_intro_completed)
 		narrative_director.sequence_skipped.connect(_on_intro_skipped)
@@ -52,6 +59,12 @@ func _advance_to_game() -> void:
 
 	# Aguarda breve período de estabilização de inputs antes de instanciar a fase
 	await get_tree().create_timer(0.08).timeout
+
+	var pack_mgr = get_node_or_null("/root/PackManager")
+	if pack_mgr != null and pack_mgr.has_method("ensure_packs_for_scene_async"):
+		await pack_mgr.ensure_packs_for_scene_async(TARGET_LEVEL_SCENE)
+		if not is_inside_tree():
+			return
 
 	var err := get_tree().change_scene_to_file(TARGET_LEVEL_SCENE)
 	if err != OK:

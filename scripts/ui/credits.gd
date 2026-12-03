@@ -20,14 +20,14 @@ var _transition_started: bool = false
 
 
 func _ready() -> void:
-	if background_image != null and ResourceLoader.exists(CREDITS_BG_PATH):
-		background_image.texture = load(CREDITS_BG_PATH) as Texture2D
-
 	# O vídeo e seus recursos pertencem ao pacote stage1.
 	var pack_mgr = get_node_or_null("/root/PackManager")
 	if pack_mgr != null and pack_mgr.has_method("ensure_pack_loaded_async"):
 		if not pack_mgr.is_pack_mounted("stage1"):
 			await pack_mgr.ensure_pack_loaded_async("stage1")
+
+	if background_image != null and ResourceLoader.exists(CREDITS_BG_PATH):
+		background_image.texture = load(CREDITS_BG_PATH) as Texture2D
 
 	# O vídeo é a única apresentação desta tela: sem botão, toque ou atalho de saída.
 	if fade_overlay != null:

@@ -1472,24 +1472,6 @@ func _on_play_stage_pressed() -> void:
 			if session.has_method("clear_player_progression"):
 				session.clear_player_progression()
 
-	var pack_mgr = get_node_or_null("/root/PackManager")
-	if pack_mgr != null and pack_mgr.has_method("ensure_pack_loaded_async"):
-		var stage_pack: String = "stage2" if is_stage2_map else "stage1"
-		if is_stage3_map:
-			stage_pack = "stage3"
-		if not pack_mgr.is_pack_mounted(stage_pack) or not pack_mgr.is_pack_mounted("audio_bgm"):
-			if map_status_label != null:
-				map_status_label.text = "CARREGANDO RECURSOS DA FASE..."
-				map_status_label.modulate = Color(0, 0.94, 1, 1)
-			var ok_stage = await pack_mgr.ensure_pack_loaded_async(stage_pack)
-			var ok_bgm = await pack_mgr.ensure_pack_loaded_async("audio_bgm")
-			if not ok_stage or not ok_bgm:
-				_is_transitioning = false
-				if map_status_label != null:
-					map_status_label.text = "FALHA NA CONEXÃO. TOQUE PARA REPETIR."
-					map_status_label.modulate = Color(1.0, 0.35, 0.35, 1.0)
-				return
-
 	if _selected_index == 0 and _entry_context == "campaign":
 		target_scene = "res://scenes/story/story_intro.tscn"
 		if not ResourceLoader.exists(target_scene):
@@ -1501,6 +1483,25 @@ func _on_play_stage_pressed() -> void:
 				target_scene = intro_scene
 		if session != null and _entry_context == "continue":
 			session.set("has_seen_phase2_1_intro", false)
+
+	var pack_mgr = get_node_or_null("/root/PackManager")
+	if pack_mgr != null and pack_mgr.has_method("ensure_packs_for_scene_async"):
+		var required_packs: Array = pack_mgr.call("get_required_packs_for_scene", target_scene)
+		var needs_download: bool = false
+		for pid in required_packs:
+			if not pack_mgr.is_pack_mounted(str(pid)):
+				needs_download = true
+				break
+		if needs_download and map_status_label != null:
+			map_status_label.text = "CARREGANDO RECURSOS DA FASE..."
+			map_status_label.modulate = Color(0, 0.94, 1, 1)
+		var ok_all: bool = await pack_mgr.ensure_packs_for_scene_async(target_scene)
+		if not ok_all:
+			_is_transitioning = false
+			if map_status_label != null:
+				map_status_label.text = "FALHA NA CONEXÃO. TOQUE PARA REPETIR."
+				map_status_label.modulate = Color(1.0, 0.35, 0.35, 1.0)
+			return
 
 	await get_tree().create_timer(0.2).timeout
 	for action in ["jump", "attack_aerial", "attack", "attack_punch", "attack_special", "special", "guard", "ui_accept", "ui_select"]:
@@ -1550,20 +1551,23 @@ func _auto_launch_replay() -> void:
 
 	# Carrega pacotes necessários
 	var pack_mgr = get_node_or_null("/root/PackManager")
-	if pack_mgr != null and pack_mgr.has_method("ensure_pack_loaded_async"):
-		var stage_pack: String = "stage3" if (replay_idx == 6 or replay_scene.contains("map_9") or replay_scene.contains("map_10") or replay_scene.contains("map_11")) else ("stage2" if replay_idx == 5 else "stage1")
-		if not pack_mgr.is_pack_mounted(stage_pack) or not pack_mgr.is_pack_mounted("audio_bgm"):
+	if pack_mgr != null and pack_mgr.has_method("ensure_packs_for_scene_async"):
+		var required_replay: Array = pack_mgr.call("get_required_packs_for_scene", replay_scene)
+		var needs_replay_dl: bool = false
+		for pid in required_replay:
+			if not pack_mgr.is_pack_mounted(str(pid)):
+				needs_replay_dl = true
+				break
+		if needs_replay_dl and map_status_label != null:
+			map_status_label.text = "CARREGANDO RECURSOS DA FASE..."
+			map_status_label.modulate = Color(0, 0.94, 1, 1)
+		var ok_replay: bool = await pack_mgr.ensure_packs_for_scene_async(replay_scene)
+		if not ok_replay:
+			_is_transitioning = false
 			if map_status_label != null:
-				map_status_label.text = "CARREGANDO RECURSOS DA FASE..."
-				map_status_label.modulate = Color(0, 0.94, 1, 1)
-			var ok_stage = await pack_mgr.ensure_pack_loaded_async(stage_pack)
-			var ok_bgm = await pack_mgr.ensure_pack_loaded_async("audio_bgm")
-			if not ok_stage or not ok_bgm:
-				_is_transitioning = false
-				if map_status_label != null:
-					map_status_label.text = "FALHA NA CONEXÃO. TOQUE PARA REPETIR."
-					map_status_label.modulate = Color(1.0, 0.35, 0.35, 1.0)
-				return
+				map_status_label.text = "FALHA NA CONEXÃO. TOQUE PARA REPETIR."
+				map_status_label.modulate = Color(1.0, 0.35, 0.35, 1.0)
+			return
 
 	await get_tree().create_timer(0.3).timeout
 	for action in ["jump", "attack_aerial", "attack", "attack_punch", "attack_special", "special", "guard", "ui_accept", "ui_select"]:

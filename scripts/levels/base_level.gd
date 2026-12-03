@@ -815,6 +815,12 @@ func _safe_change_scene(scene_path: String) -> void:
 	if get_viewport() != null:
 		get_viewport().set_input_as_handled()
 
+	var pack_mgr = get_node_or_null("/root/PackManager")
+	if pack_mgr != null and pack_mgr.has_method("ensure_packs_for_scene_async"):
+		await pack_mgr.ensure_packs_for_scene_async(scene_path)
+		if not is_inside_tree() or get_tree() == null:
+			return
+
 	var err: Error = get_tree().change_scene_to_file(scene_path)
 	if err != OK:
 		printerr("Erro ao transicionar para o mapa '%s': %d" % [scene_path, err])

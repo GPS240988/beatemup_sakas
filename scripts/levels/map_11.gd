@@ -18,7 +18,7 @@ const BOSS_FEMINISTA_SCENE: PackedScene = preload("res://scenes/actors/enemies/b
 const StandardDialogueBoxClass = preload("res://scripts/ui/standard_dialogue_box.gd")
 const Map11TrainAtmosphereClass = preload("res://scripts/events/map11_train_atmosphere.gd")
 const MetroEmergencyPanelClass = preload("res://scripts/props/metro_emergency_panel.gd")
-const BRASILEIRO_22_FRAMES: SpriteFrames = preload("res://scenes/actors/npc/brasileiro_22_frames.tres")
+const BRASILEIRO_22_FRAMES_PATH: String = "res://scenes/actors/npc/brasileiro_22_frames.tres"
 
 const PAPAPA_METRO_SFX_PATH: String = "res://assets/audio/sfx/papapa_metro.mp3"
 const PROXIMA_ESTACAO_SFX_PATH: String = "res://assets/audio/sfx/proximaestacao.mp3"
@@ -802,7 +802,7 @@ func _run_boss_defeat_window_crash_cinematic() -> void:
 
 	var brasileiro := AnimatedSprite2D.new()
 	brasileiro.name = "Brasileiro22Tackler"
-	brasileiro.sprite_frames = BRASILEIRO_22_FRAMES
+	brasileiro.sprite_frames = ResourceLoader.load(BRASILEIRO_22_FRAMES_PATH) as SpriteFrames if ResourceLoader.exists(BRASILEIRO_22_FRAMES_PATH) else null
 	brasileiro.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	brasileiro.position = runner_start
 	brasileiro.offset = Vector2(0.0, -150.0)

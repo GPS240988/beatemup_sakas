@@ -67,6 +67,7 @@ const KNOWN_PACKS: Dictionary = {
 
 var _pack_states: Dictionary = {}
 var _mounted_packs: Array[String] = []
+var _in_flight_packs: Dictionary = {}
 
 
 func _ready() -> void:
@@ -139,6 +140,45 @@ func ensure_pack_loaded(pack_id: String) -> bool:
 	return mount_pack(pack_id)
 
 
+## Retorna a lista de pacotes necessários para abrir uma cena específica.
+func get_required_packs_for_scene(scene_path: String) -> Array[String]:
+	var packs: Array[String] = []
+	var lower: String = scene_path.to_lower()
+	if lower.contains("story_intro.tscn") or lower.ends_with("/story_intro.tscn"):
+		packs.append("story_cinematics")
+		packs.append("stage1")
+		packs.append("audio_bgm")
+	elif lower.contains("story_stage2_intro") or lower.contains("map_transition_stage2"):
+		packs.append("story_cinematics")
+		packs.append("stage2")
+		packs.append("audio_bgm")
+	elif lower.contains("map_9") or lower.contains("map_10") or lower.contains("map_11") or lower.contains("fase3"):
+		packs.append("stage3")
+		packs.append("audio_bgm")
+	elif lower.contains("map_5") or lower.contains("map_6") or lower.contains("map_7") or lower.contains("map_8") or lower.contains("stage2") or lower.contains("fase2"):
+		packs.append("stage2")
+		packs.append("audio_bgm")
+	elif lower.contains("map_1") or lower.contains("map_2") or lower.contains("map_3") or lower.contains("map_4") or lower.contains("story_intro_fase1") or lower.contains("bonus_garage") or lower.contains("credits"):
+		packs.append("stage1")
+		packs.append("audio_bgm")
+	return packs
+
+
+## Garante que todos os pacotes exigidos por `scene_path` estejam montados antes de `change_scene_to_file`.
+## Retorna imediatamente sem await se tudo já estiver montado (ex.: Editor ou local).
+func ensure_packs_for_scene_async(scene_path: String) -> bool:
+	var required: Array[String] = get_required_packs_for_scene(scene_path)
+	if required.is_empty():
+		return true
+	var all_ok: bool = true
+	for pack_id: String in required:
+		if not is_pack_mounted(pack_id):
+			var ok: bool = await ensure_pack_loaded_async(pack_id)
+			if not ok:
+				all_ok = false
+	return all_ok
+
+
 ## Método assíncrono oficial para carregamento sob demanda (Streaming Web ou montagem local)
 ## Retorna true se o pacote foi montado com sucesso ou já estava disponível.
 func ensure_pack_loaded_async(pack_id: String) -> bool:
@@ -148,6 +188,12 @@ func ensure_pack_loaded_async(pack_id: String) -> bool:
 
 	if is_pack_mounted(pack_id):
 		return true
+
+	# Aguarda se outra corrotina já iniciou o download/montagem desse pacote.
+	if _in_flight_packs.has(pack_id):
+		while _in_flight_packs.has(pack_id) and is_inside_tree() and get_tree() != null:
+			await get_tree().create_timer(0.08).timeout
+		return is_pack_mounted(pack_id)
 
 	# 1. Tenta montar de arquivos já locais (MEMFS, cache ou diretório)
 	if mount_pack(pack_id):
@@ -161,6 +207,7 @@ func ensure_pack_loaded_async(pack_id: String) -> bool:
 		return false
 
 	# 3. Na Web, dispara o streaming progressivo via camada JavaScript
+	_in_flight_packs[pack_id] = true
 	var file_name: String = KNOWN_PACKS[pack_id]["file_name"]
 	_pack_states[pack_id] = PackState.DOWNLOADING
 	pack_load_progress.emit(pack_id, 0.0)
@@ -181,24 +228,30 @@ func ensure_pack_loaded_async(pack_id: String) -> bool:
 		if data is Dictionary:
 			var st: String = data.get("status", "")
 			if st == "ready":
-				var target_fs_path: String = "packs/" + file_name
-				var success: bool = ProjectSettings.load_resource_pack(target_fs_path, true)
+				var success: bool = false
+				for target_fs_path: String in ["packs/" + file_name, "/packs/" + file_name]:
+					if ProjectSettings.load_resource_pack(target_fs_path, true):
+						success = true
+						break
 				if success:
 					_pack_states[pack_id] = PackState.MOUNTED
 					if not _mounted_packs.has(pack_id):
 						_mounted_packs.append(pack_id)
 					print("[PackManager] Pacote '%s' montado com sucesso via stream Web!" % pack_id)
+					_in_flight_packs.erase(pack_id)
 					pack_mounted.emit(pack_id)
 					_check_critical_packs()
 					return true
 				else:
-					push_error("[PackManager] Falha ao executar load_resource_pack em: %s" % target_fs_path)
+					push_error("[PackManager] Falha ao executar load_resource_pack em: packs/%s" % file_name)
 					_pack_states[pack_id] = PackState.ERROR
+					_in_flight_packs.erase(pack_id)
 					pack_error.emit(pack_id, "Falha de montagem no motor após download")
 					return false
 			elif st == "error":
 				_pack_states[pack_id] = PackState.ERROR
 				var err_msg: String = str(data.get("error", "Erro de conexão ao baixar pacote"))
+				_in_flight_packs.erase(pack_id)
 				pack_error.emit(pack_id, err_msg)
 				return false
 			elif st == "loading":
@@ -209,6 +262,7 @@ func ensure_pack_loaded_async(pack_id: String) -> bool:
 				pack_load_progress.emit(pack_id, pct / 100.0)
 
 	_pack_states[pack_id] = PackState.ERROR
+	_in_flight_packs.erase(pack_id)
 	pack_error.emit(pack_id, "Tempo limite excedido ao carregar pacote da rede.")
 	return false
 

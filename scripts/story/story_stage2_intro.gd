@@ -13,6 +13,13 @@ var _is_transitioning: bool = false
 
 
 func _ready() -> void:
+	var pack_mgr = get_node_or_null("/root/PackManager")
+	if pack_mgr != null and pack_mgr.has_method("ensure_pack_loaded_async"):
+		await pack_mgr.ensure_pack_loaded_async("story_cinematics")
+		await pack_mgr.ensure_pack_loaded_async("audio_bgm")
+		if not is_inside_tree():
+			return
+
 	if narrative_director == null:
 		push_error("StoryStage2Intro: NarrativeDirector não foi encontrado.")
 		return
@@ -64,6 +71,12 @@ func _advance_to_stage2() -> void:
 	var session = get_node_or_null("/root/GameSession")
 	if session != null:
 		session.set("has_seen_stage_2_transition", true)
+
+	var pack_mgr = get_node_or_null("/root/PackManager")
+	if pack_mgr != null and pack_mgr.has_method("ensure_packs_for_scene_async"):
+		await pack_mgr.ensure_packs_for_scene_async(TARGET_LEVEL_SCENE)
+		if not is_inside_tree():
+			return
 
 	if not ResourceLoader.exists(TARGET_LEVEL_SCENE):
 		_is_transitioning = false

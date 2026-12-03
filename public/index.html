@@ -274,7 +274,7 @@
 			cursor: pointer;
 		}
 	</style>
-	<meta name="sakas-build-id" content="35b6f0a0-dtpfe2h">
+	<meta name="sakas-build-id" content="43dee796-dtpg74d">
 </head>
 <body>
 	<canvas id="canvas" width="1280" height="720" tabindex="0">
@@ -336,7 +336,7 @@
 			"ensureCrossOriginIsolationHeaders": true,
 			"executable": "index",
 			"experimentalVK": false,
-			"fileSizes":{"index.wasm":39514754,"index.pck":80222664,"packs/pack_audio_bgm.pck":16445732,"packs/pack_stage1.pck":27422440,"packs/pack_stage2.pck":23409060,"packs/pack_story_cinematics.pck":31539696},
+			"fileSizes":{"index.wasm":39514754,"index.pck":79031216,"packs/pack_audio_bgm.pck":25169740,"packs/pack_stage1.pck":29584580,"packs/pack_stage2.pck":23409060,"packs/pack_stage3.pck":17968444,"packs/pack_story_cinematics.pck":31536660},
 			"focusCanvasOnStart": true,
 			"gdextensionLibs": [],
 			"serviceWorker": "index.service.worker.js"
@@ -363,11 +363,10 @@
 		window.sakasPacks = {};
 
 		window.sakasStreamPack = async function(packId, fileName) {
-			if (!window.sakasPacks[packId]) {
-				window.sakasPacks[packId] = { status: 'loading', loaded: 0, total: 0, percent: 0, error: null };
-			}
+			const existing = window.sakasPacks[packId];
+			if (existing && (existing.status === 'ready' || existing.status === 'loading')) return;
+			window.sakasPacks[packId] = { status: 'loading', loaded: 0, total: 0, percent: 0, error: null };
 			const packObj = window.sakasPacks[packId];
-			if (packObj.status === 'ready') return;
 
 			try {
 				const url = 'packs/' + fileName;

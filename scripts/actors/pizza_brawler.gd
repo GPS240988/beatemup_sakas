@@ -68,8 +68,8 @@ const WAITRESS_AIIIN_SFX: String = "res://assets/audio/sfx/garconete_aiiin.wav"
 const ARCADE_FONT: FontFile = preload("res://assets/fonts/arcade_bold.ttf")
 const QTE_OVERLAY_SCENE: PackedScene = preload("res://scenes/ui/qte_prompt_overlay.tscn")
 const QTEOverlayClass = preload("res://scripts/ui/qte_prompt_overlay.gd")
-const DEFAULT_CHAIR_TEXTURE: Texture2D = preload("res://assets/sprites/props/happen/dining_chair_front.png")
-const GARCONETE_FRAMES: SpriteFrames = preload("res://scenes/actors/npc/garconete_frames.tres")
+const DEFAULT_CHAIR_TEXTURE_PATH: String = "res://assets/sprites/props/happen/dining_chair_front.png"
+const GARCONETE_FRAMES_PATH: String = "res://scenes/actors/npc/garconete_frames.tres"
 const WAITRESS_OUTFIT_SHADER: Shader = preload("res://shaders/waitress_outfit_swap.gdshader")
 
 static var _grease_pixel_tex: Texture2D = null
@@ -507,12 +507,21 @@ func is_ambush_speech_visible() -> bool:
 	return _ambush_bubble_layer != null and is_instance_valid(_ambush_bubble_layer)
 
 
+func _get_default_chair_texture() -> Texture2D:
+	return ResourceLoader.load(DEFAULT_CHAIR_TEXTURE_PATH) as Texture2D if ResourceLoader.exists(DEFAULT_CHAIR_TEXTURE_PATH) else null
+
+
+func _get_garconete_frames() -> SpriteFrames:
+	return ResourceLoader.load(GARCONETE_FRAMES_PATH) as SpriteFrames if ResourceLoader.exists(GARCONETE_FRAMES_PATH) else null
+
+
 func _acquire_ambush_chair_texture() -> Texture2D:
-	if ambush_prop_mode == "waitress" and GARCONETE_FRAMES != null:
-		if GARCONETE_FRAMES.has_animation("react") and GARCONETE_FRAMES.get_frame_count("react") > 0:
-			return GARCONETE_FRAMES.get_frame_texture("react", 0)
-		if GARCONETE_FRAMES.has_animation("idle") and GARCONETE_FRAMES.get_frame_count("idle") > 0:
-			return GARCONETE_FRAMES.get_frame_texture("idle", 0)
+	var garconete_frames: SpriteFrames = _get_garconete_frames()
+	if ambush_prop_mode == "waitress" and garconete_frames != null:
+		if garconete_frames.has_animation("react") and garconete_frames.get_frame_count("react") > 0:
+			return garconete_frames.get_frame_texture("react", 0)
+		if garconete_frames.has_animation("idle") and garconete_frames.get_frame_count("idle") > 0:
+			return garconete_frames.get_frame_texture("idle", 0)
 
 	var chair_node: Node = null
 	if not ambush_chair_path.is_empty():
@@ -532,7 +541,7 @@ func _acquire_ambush_chair_texture() -> Texture2D:
 		if chair_sprite != null and chair_sprite.texture != null:
 			return chair_sprite.texture
 
-	return DEFAULT_CHAIR_TEXTURE
+	return _get_default_chair_texture()
 
 
 func _attach_ambush_chair_visual() -> void:
@@ -598,7 +607,7 @@ func _finish_chair_ambush(dodged: bool) -> void:
 
 
 func _launch_chair_trajectory(dodged: bool, target_ground_pos: Vector2) -> void:
-	var chair_tex: Texture2D = DEFAULT_CHAIR_TEXTURE
+	var chair_tex: Texture2D = _get_default_chair_texture()
 	var start_global: Vector2 = global_position + Vector2(facing_direction * 14.0, -172.0)
 	if _held_chair_sprite != null and is_instance_valid(_held_chair_sprite):
 		if _held_chair_sprite.texture != null:
@@ -722,7 +731,7 @@ func _cleanup_chair_ambush_state() -> void:
 func _apply_waitress_visual_override() -> void:
 	if anim_sprite == null:
 		return
-	anim_sprite.sprite_frames = GARCONETE_FRAMES
+	anim_sprite.sprite_frames = _get_garconete_frames()
 	anim_sprite.position = Vector2(0.0, -112.0)
 	anim_sprite.scale = Vector2(0.80, 0.80)
 	anim_sprite.animation = &"idle"

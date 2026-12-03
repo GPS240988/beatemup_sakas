@@ -8,7 +8,7 @@ extends BaseNPC
 ## Estética visual: Dark Premium Medieval / Cyber-Arcade (GAME_RULES.md).
 ## Grupos canônicos: 'actors', 'npcs', 'damageable'.
 
-const SERGIO_TEXTURE: Texture2D = preload("res://assets/sprites/characters/sergio/walk_sergio.webp")
+const SERGIO_TEXTURE_PATH: String = "res://assets/sprites/characters/sergio/walk_sergio.webp"
 
 @export_group("Falas em Imagem do Sérgio")
 ## Lista de texturas com as falas pré-renderizadas do Sérgio
@@ -72,8 +72,8 @@ func _ready() -> void:
 	super._ready()
 
 	# Configura textura do Sérgio se nó Sprite2D existir
-	if sprite_node != null and sprite_node.texture == null:
-		sprite_node.texture = SERGIO_TEXTURE
+	if sprite_node != null and sprite_node.texture == null and ResourceLoader.exists(SERGIO_TEXTURE_PATH):
+		sprite_node.texture = ResourceLoader.load(SERGIO_TEXTURE_PATH) as Texture2D
 
 	# Inicia animação de caminhada se nó AnimatedSprite2D existir
 	if animated_sprite != null:

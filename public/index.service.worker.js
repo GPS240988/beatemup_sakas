@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '35b6f0a0-dtpfe2h';
+const CACHE_VERSION = '43dee796-dtpg74d';
 /** @type {string} */
 const CACHE_PREFIX = 'Beat Em Up - Sak-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -17,7 +17,7 @@ const ENSURE_CROSSORIGIN_ISOLATION_HEADERS = true;
 const CACHED_FILES = ["index.html","index.js","index.offline.html","index.icon.png","index.apple-touch-icon.png","index.audio.worklet.js","index.audio.position.worklet.js"];
 // Files that we might not want the user to preload, and will only be cached on first load.
 /** @type {string[]} */
-const CACHEABLE_FILES = ["index.wasm","index.pck","packs/manifest.json","packs/pack_audio_bgm.pck","packs/pack_stage1.pck","packs/pack_stage2.pck","packs/pack_story_cinematics.pck"];
+const CACHEABLE_FILES = ["index.wasm","index.pck","packs/manifest.json","packs/pack_audio_bgm.pck","packs/pack_stage1.pck","packs/pack_stage2.pck","packs/pack_stage3.pck","packs/pack_story_cinematics.pck"];
 const FULL_CACHE = CACHED_FILES.concat(CACHEABLE_FILES);
 
 self.addEventListener('install', (event) => {
@@ -101,7 +101,8 @@ self.addEventListener(
 		const url = event.request.url || '';
 		const referrer = event.request.referrer || '';
 		const base = referrer.slice(0, referrer.lastIndexOf('/') + 1);
-		const local = url.startsWith(base) ? url.replace(base, '') : '';
+		// SAKAS_SAFE_LOCAL_URL
+		const local = (base && url.startsWith(base)) ? url.replace(base, '') : (url.startsWith(self.location.origin + '/') ? url.slice(self.location.origin.length + 1).split('?')[0] : '');
 		const isCacheable = FULL_CACHE.some((v) => v === local) || (base === referrer && base.endsWith(CACHED_FILES[0]));
 		if (isNavigate || isCacheable) {
 			event.respondWith((async () => {

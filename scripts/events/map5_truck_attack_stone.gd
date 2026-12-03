@@ -5,9 +5,7 @@ extends Area2D
 ## A trajetória é balística visual, independente da colisão do mundo, para
 ## atravessar a fronteira da calçada sem colidir com a barreira do jogador.
 
-const STONE_TEXTURE: Texture2D = preload(
-	"res://assets/sprites/stage2/truck_attack_sequence/stone.png"
-)
+const STONE_TEXTURE_PATH: String = "res://assets/sprites/stage2/truck_attack_sequence/stone.png"
 const DamageInfoClass = preload("res://scripts/combat/damage_info.gd")
 const CombatFeedbackClass = preload("res://scripts/combat/combat_feedback.gd")
 
@@ -35,7 +33,7 @@ func _ready() -> void:
 
 	var sprite := Sprite2D.new()
 	sprite.name = "StoneSprite"
-	sprite.texture = STONE_TEXTURE
+	sprite.texture = ResourceLoader.load(STONE_TEXTURE_PATH) as Texture2D if ResourceLoader.exists(STONE_TEXTURE_PATH) else null
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.scale = Vector2(1.25, 1.25)
 	sprite.position = Vector2.ZERO

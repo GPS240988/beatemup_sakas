@@ -16,10 +16,10 @@ const VISUAL_BASE_OFFSET_Y: float = -60.0
 const CombatFeedbackClass = preload("res://scripts/combat/combat_feedback.gd")
 const DODGE_CHANCE: float = 0.50
 
-const PUNK_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/sprites/stage2/truck_attack_sequence/punks/punk_01_spritesheet.png"),
-	preload("res://assets/sprites/stage2/truck_attack_sequence/punks/punk_02_spritesheet.png"),
-	preload("res://assets/sprites/stage2/truck_attack_sequence/punks/punk_03_spritesheet.png"),
+const PUNK_TEXTURE_PATHS: Array[String] = [
+	"res://assets/sprites/stage2/truck_attack_sequence/punks/punk_01_spritesheet.png",
+	"res://assets/sprites/stage2/truck_attack_sequence/punks/punk_02_spritesheet.png",
+	"res://assets/sprites/stage2/truck_attack_sequence/punks/punk_03_spritesheet.png",
 ]
 
 const STATE_NAMES: Array[StringName] = [
@@ -63,7 +63,9 @@ func _build_visual() -> void:
 
 	_sprite = AnimatedSprite2D.new()
 	_sprite.name = "AnimatedSprite2D"
-	_sprite.sprite_frames = _build_sprite_frames(PUNK_TEXTURES[clampi(punk_index, 0, 2)])
+	var sheet_path: String = PUNK_TEXTURE_PATHS[clampi(punk_index, 0, 2)]
+	var sheet_tex: Texture2D = ResourceLoader.load(sheet_path) as Texture2D if ResourceLoader.exists(sheet_path) else null
+	_sprite.sprite_frames = _build_sprite_frames(sheet_tex)
 	_sprite.animation = &"idle_caçamba"
 	_sprite.frame = 0
 	_sprite.centered = true
