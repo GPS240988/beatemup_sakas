@@ -56,6 +56,12 @@ const KNOWN_PACKS: Dictionary = {
 		"critical": false,
 		"description": "Cenários, Vídeos e Sprites do Estágio 2 (HAPPEN)",
 		"expected_max_mb": 45.0
+	},
+	"stage3": {
+		"file_name": "pack_stage3.pck",
+		"critical": false,
+		"description": "Cenários, Sprites e Recursos do Estágio 3 (Metrô Vila Prudente)",
+		"expected_max_mb": 45.0
 	}
 }
 

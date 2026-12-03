@@ -7,7 +7,7 @@ class_name DadoContinuePickup
 
 @export_range(8.0, 160.0, 1.0) var pickup_range_x: float = 72.0
 @export_range(4.0, 96.0, 1.0) var pickup_depth_tolerance: float = 42.0
-@export_file("*.png") var item_texture_path: String = "res://assets/sprites/itens/dado_continue.png"
+@export_file("*.png") var item_texture_path: String = "res://assets/sprites/Itens/dado_continue.png"
 
 const ARCADE_FONT: FontFile = preload("res://assets/fonts/arcade_bold.ttf")
 const DroppedItemVisualsScript: Script = preload("res://scripts/items/dropped_item_visuals.gd")
@@ -267,6 +267,11 @@ func try_consume(player: Node) -> bool:
 			var current_scene: Node = get_tree().current_scene
 			if current_scene != null:
 				hud = current_scene.get_node_or_null("PrototypeHud")
+		if hud == null:
+			var cursor: Node = get_parent()
+			while cursor != null and hud == null:
+				hud = cursor.get_node_or_null("PrototypeHud")
+				cursor = cursor.get_parent()
 		if hud != null:
 			var player_hud: Node = hud.get_node_or_null("%PlayerHUD")
 			if player_hud != null and player_hud.has_method("set_continues"):

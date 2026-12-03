@@ -10,6 +10,7 @@ extends Node
 @export_range(1.0, 30.0, 0.5) var smoothing_speed: float = 12.0
 
 var _actors_root: Node
+var _tree_ref: SceneTree = null
 var _tracked_actors: Array[CharacterBody2D] = []
 var _tracked_actor_ids: Array[int] = []
 var _base_visual_scales: Dictionary = {}
@@ -18,16 +19,33 @@ var _base_visual_scales: Dictionary = {}
 func _ready() -> void:
 	process_physics_priority = 100
 	_actors_root = get_parent().get_node_or_null("World/Actors")
-	get_tree().node_added.connect(_on_tree_node_added)
+	_tree_ref = get_tree()
+	if _tree_ref != null and not _tree_ref.node_added.is_connected(_on_tree_node_added):
+		_tree_ref.node_added.connect(_on_tree_node_added)
 
 	# Registro único dos atores existentes; não há varredura de grupos por frame.
-	for candidate in get_tree().get_nodes_in_group("actors"):
-		_register_actor(candidate)
+	if _tree_ref != null:
+		for candidate in _tree_ref.get_nodes_in_group("actors"):
+			_register_actor(candidate)
+
+
+func _exit_tree() -> void:
+	if _tree_ref != null and _tree_ref.node_added.is_connected(_on_tree_node_added):
+		_tree_ref.node_added.disconnect(_on_tree_node_added)
+	_tree_ref = null
 
 
 func _on_tree_node_added(node: Node) -> void:
 	if node is CharacterBody2D:
-		call_deferred("_register_actor", node)
+		call_deferred("_register_actor_by_id", node.get_instance_id())
+
+
+func _register_actor_by_id(actor_id: int) -> void:
+	if not is_inside_tree() or not is_instance_id_valid(actor_id):
+		return
+	var obj: Object = instance_from_id(actor_id)
+	if obj is Node:
+		_register_actor(obj as Node)
 
 
 func _register_actor(candidate: Node) -> void:

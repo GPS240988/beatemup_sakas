@@ -780,11 +780,8 @@ func is_stage_unlocked(index: int) -> bool:
 		return false
 
 	# Estágio 03 (índice 6):
-	# No deploy (release), estritamente bloqueado.
-	# Para teste local e no Godot (build de debug), liberado no continue ou via debug.
+	# Liberado no deploy quando desbloqueado na campanha ou via continue, seguindo o mesmo contrato do Estágio 02.
 	if index == 6:
-		if not OS.is_debug_build():
-			return false
 		if _debug_stage3_force_unlocked:
 			return true
 		if _entry_context == "continue":
@@ -1088,7 +1085,7 @@ func _update_hotspots_visibility() -> void:
 			node.set_selected(i == _selected_index)
 
 		elif i == 6:
-			# Estágio 03: visível no Overview; bloqueado no deploy e liberado no continue local/debug.
+			# Estágio 03: visível no Overview e liberado também no deploy.
 			node.visible = true
 			var tag3_text: String = str(cfg.get("tag", "ESTÁGIO 03"))
 			node.setup(6, "03", str(cfg["title"]), tag3_text, is_unlocked, is_done, false)
@@ -1479,7 +1476,7 @@ func _on_play_stage_pressed() -> void:
 	if pack_mgr != null and pack_mgr.has_method("ensure_pack_loaded_async"):
 		var stage_pack: String = "stage2" if is_stage2_map else "stage1"
 		if is_stage3_map:
-			stage_pack = "stage2"
+			stage_pack = "stage3"
 		if not pack_mgr.is_pack_mounted(stage_pack) or not pack_mgr.is_pack_mounted("audio_bgm"):
 			if map_status_label != null:
 				map_status_label.text = "CARREGANDO RECURSOS DA FASE..."
@@ -1509,6 +1506,8 @@ func _on_play_stage_pressed() -> void:
 	for action in ["jump", "attack_aerial", "attack", "attack_punch", "attack_special", "special", "guard", "ui_accept", "ui_select"]:
 		if InputMap.has_action(action) and Input.is_action_pressed(action):
 			Input.action_release(action)
+	if session != null and session.has_method("stop_bgm"):
+		session.call("stop_bgm")
 	var err := get_tree().change_scene_to_file(target_scene)
 	if err != OK:
 		_is_transitioning = false
@@ -1552,7 +1551,7 @@ func _auto_launch_replay() -> void:
 	# Carrega pacotes necessários
 	var pack_mgr = get_node_or_null("/root/PackManager")
 	if pack_mgr != null and pack_mgr.has_method("ensure_pack_loaded_async"):
-		var stage_pack: String = "stage2" if replay_idx == 5 else "stage1"
+		var stage_pack: String = "stage3" if (replay_idx == 6 or replay_scene.contains("map_9") or replay_scene.contains("map_10") or replay_scene.contains("map_11")) else ("stage2" if replay_idx == 5 else "stage1")
 		if not pack_mgr.is_pack_mounted(stage_pack) or not pack_mgr.is_pack_mounted("audio_bgm"):
 			if map_status_label != null:
 				map_status_label.text = "CARREGANDO RECURSOS DA FASE..."
@@ -1570,6 +1569,8 @@ func _auto_launch_replay() -> void:
 	for action in ["jump", "attack_aerial", "attack", "attack_punch", "attack_special", "special", "guard", "ui_accept", "ui_select"]:
 		if InputMap.has_action(action) and Input.is_action_pressed(action):
 			Input.action_release(action)
+	if session != null and session.has_method("stop_bgm"):
+		session.call("stop_bgm")
 	var err := get_tree().change_scene_to_file(replay_scene)
 	if err != OK:
 		_is_transitioning = false

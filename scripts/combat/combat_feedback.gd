@@ -288,6 +288,7 @@ static func play_enemy_hurt_sound(context_node: Node) -> void:
 		if enemy_script != null and (
 			enemy_script.resource_path.ends_with("/girl_power_enemy.gd")
 			or enemy_script.resource_path.ends_with("/girl_power2_enemy.gd")
+			or enemy_script.resource_path.ends_with("/boss_feminista.gd")
 		):
 			var active_scene: Node = context_node.get_tree().current_scene if context_node.get_tree() != null else null
 			var scene_script: Script = active_scene.get_script() as Script if active_scene != null else null
@@ -760,10 +761,14 @@ static func spawn_dust(parent: Node, pos: Vector2, scale_factor: float = 0.65) -
 		dust.play(&"poeira")
 		dust.animation_finished.connect(dust.queue_free)
 
+		var dust_id: int = dust.get_instance_id()
 		var safety_timer: SceneTreeTimer = parent.get_tree().create_timer(0.4)
 		safety_timer.timeout.connect(func():
-			if is_instance_valid(dust):
-				dust.queue_free()
+			if not is_instance_id_valid(dust_id):
+				return
+			var dust_inst := instance_from_id(dust_id) as Node
+			if dust_inst != null and is_instance_valid(dust_inst):
+				dust_inst.queue_free()
 		)
 
 
@@ -861,10 +866,14 @@ static func flash_node(node: CanvasItem, flash_color: Color = Color(2.5, 2.5, 2.
 	var orig_color: Color = node.modulate
 	node.modulate = flash_color
 
+	var node_id: int = node.get_instance_id()
 	var timer: SceneTreeTimer = node.get_tree().create_timer(duration)
 	timer.timeout.connect(func():
-		if is_instance_valid(node):
-			node.modulate = orig_color
+		if not is_instance_id_valid(node_id):
+			return
+		var node_inst := instance_from_id(node_id) as CanvasItem
+		if node_inst != null and is_instance_valid(node_inst):
+			node_inst.modulate = orig_color
 	)
 
 

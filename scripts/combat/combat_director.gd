@@ -130,6 +130,10 @@ func register_enemy(enemy: CharacterBody2D) -> void:
 	if not enemy.is_in_group(enemy_group) or enemy.is_in_group("npcs") or enemy.is_in_group("player") or enemy.is_in_group("props"):
 		return
 
+	if is_cleared:
+		is_cleared = false
+		encounter_state = "COMBAT"
+
 	registered_enemies.append(enemy)
 	if not alive_enemies.has(enemy):
 		alive_enemies.append(enemy)
@@ -220,9 +224,9 @@ func _apply_profile_to_enemy(enemy: CharacterBody2D) -> void:
 				global_aggression_mult = 1.25
 			elif diff_id == "facil":
 				# Modo Fácil acessível para iniciantes: menos pressão, aviso longo e maior janela de punição.
-				global_aggression_mult = 0.50
-				global_telegraph_mult = 1.50
-				global_recovery_mult = 1.50
+				global_aggression_mult = 0.42
+				global_telegraph_mult = 1.65
+				global_recovery_mult = 1.60
 
 	if enemy.get("attack_windup_seconds") != null:
 		var windup_speed: float = 1.15 if global_aggression_mult > 1.0 else 1.0
@@ -255,7 +259,20 @@ func _apply_profile_to_enemy(enemy: CharacterBody2D) -> void:
 
 ## Incrementa a contagem de reforços ou inimigos de ondas pendentes
 func add_pending_spawns(count: int = 1) -> void:
+	if count > 0 and is_cleared:
+		is_cleared = false
+		encounter_state = "COMBAT"
 	pending_spawns_count += count
+
+
+## Prepara o diretor para uma nova leva de inimigos no mesmo nível (ex: estágios do metrô)
+func reset_for_next_wave() -> void:
+	is_cleared = false
+	encounter_state = "COMBAT"
+	pending_spawns_count = 0
+	token_holders.clear()
+	active_attackers.clear()
+	_token_timers.clear()
 
 
 
@@ -359,6 +376,7 @@ func notify_enemy_defeated(enemy: CharacterBody2D) -> void:
 		return
 
 	release_attack_token(enemy)
+	_cleanup_invalid_instances()
 
 	if alive_enemies.has(enemy):
 		alive_enemies.erase(enemy)

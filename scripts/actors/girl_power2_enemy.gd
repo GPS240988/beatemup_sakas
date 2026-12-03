@@ -9,6 +9,24 @@ extends EnemyAI
 const DEFAULT_HURT_SFX_PATH: String = "res://assets/audio/sfx/ai_pai.mp3"
 @export_file("*.wav", "*.mp3") var hurt_sfx_path: String = DEFAULT_HURT_SFX_PATH
 
+const POLEMIC_COMBAT_LINES: Array[String] = [
+	"Empoderamento aqui se resolve na voadora!",
+	"Menos discurso pronto e mais respeito no vagão!",
+	"Quer dar palpite? Toma essa rasteira de resposta!",
+	"Homem tentando ensinar como luta? Já ouvi essa!",
+	"Ninguém solta o bastão de ninguém nessa estação!",
+	"Vai tentar dar palestra agora ou só desviar?!",
+	"Hoje a aula de defesa pessoal é prática e sem aviso!",
+	"Corre não, que a pauta do dia é nocaute!",
+]
+
+const POLEMIC_HURT_LINES: Array[String] = [
+	"Agressor! Ainda vai se arrepender de levantar a mão!",
+	"Covarde! Só sabe bater porque não aguenta o debate!",
+	"Ai! Espera eu levantar pra ver quem manda!",
+	"Isso foi baixo até pro nível dessa estação!",
+]
+
 enum MoveType {
 	PUNCH,
 	KICK,
@@ -25,15 +43,20 @@ var _is_air_lunge: bool = false
 var _air_lunge_elapsed: float = 0.0
 var _air_lunge_duration: float = 0.36
 var _saved_sprite_y: float = -120.0
+var _speech_cooldown: float = 0.0
+var _last_speech_line: String = ""
 
 
 func _ready() -> void:
 	super._ready()
+	_speech_cooldown = randf_range(0.8, 2.6)
 	if anim_sprite != null:
 		_saved_sprite_y = anim_sprite.position.y
 
 
 func _physics_process(delta: float) -> void:
+	if _speech_cooldown > 0.0:
+		_speech_cooldown = maxf(0.0, _speech_cooldown - delta)
 	if _evade_cooldown > 0.0:
 		_evade_cooldown = maxf(0.0, _evade_cooldown - delta)
 
@@ -184,6 +207,7 @@ func _trigger_attack() -> void:
 			_special_motion_velocity = Vector2(facing_direction * 140.0, 0.0)
 			_play_anim("punch")
 
+	_try_speak_from_pool(POLEMIC_COMBAT_LINES, 0.55, 3.6)
 	melee_attack.execute_attack(facing_direction)
 
 
@@ -206,6 +230,7 @@ func _on_damaged(_amount: float) -> void:
 	if selected_sfx_path.is_empty() or not ResourceLoader.exists(selected_sfx_path):
 		selected_sfx_path = DEFAULT_HURT_SFX_PATH
 	CombatFeedback.play_sound(self, selected_sfx_path, -0.5, 0.04)
+	_try_speak_from_pool(POLEMIC_HURT_LINES, 0.30, 2.5)
 
 	_special_motion_timer = 0.0
 	_is_air_lunge = false
@@ -220,10 +245,13 @@ func _on_damaged(_amount: float) -> void:
 	if punch_visual != null:
 		punch_visual.visible = false
 
-	# Ao receber 2 golpes seguidos, faz uma esquiva lateral + recuo rápido para fugir do stunlock.
-	if _consecutive_hits >= 2 and _evade_cooldown <= 0.0:
+	var evade_hit_threshold: int = 4 if _is_easy_difficulty() else 2
+	var evade_cd_seconds: float = 5.5 if _is_easy_difficulty() else 2.6
+
+	# Ao receber golpes seguidos, faz uma esquiva lateral + recuo rápido para fugir do stunlock.
+	if _consecutive_hits >= evade_hit_threshold and _evade_cooldown <= 0.0:
 		_consecutive_hits = 0
-		_evade_cooldown = 2.4
+		_evade_cooldown = evade_cd_seconds
 		current_state = State.FLANKING
 		_state_timer = 0.34
 		var away_x: float = -facing_direction
@@ -254,6 +282,45 @@ func _on_damaged(_amount: float) -> void:
 		if knockback_dir == 0.0:
 			knockback_dir = -facing_direction
 
-	if current_state != State.FALL and current_state != State.DOWNED:
+	if not (current_state == State.FALL or current_state == State.DOWNED):
 		velocity = Vector2(knockback_dir * recoil_distance * 2.5, 0)
 	_play_anim("hurt")
+
+
+func _try_speak_from_pool(pool: Array[String], chance: float = 0.5, duration: float = 3.6) -> void:
+	if pool.is_empty() or _speech_cooldown > 0.0 or not is_inside_tree():
+		return
+	if health_component != null and health_component.is_dead:
+		return
+	if randf() > chance:
+		return
+	var candidates: Array[String] = []
+	for line: String in pool:
+		if line != _last_speech_line:
+			candidates.append(line)
+	if candidates.is_empty():
+		candidates = pool
+	var chosen: String = candidates[randi() % candidates.size()]
+	_last_speech_line = chosen
+	_speech_cooldown = randf_range(5.5, 8.5)
+	show_speech_bubble(chosen, duration)
+
+
+func _on_died() -> void:
+	clear_speech_bubble()
+	super._on_died()
+
+
+func trigger_environmental_knockdown(push_velocity: Vector2) -> void:
+	_special_motion_timer = 0.0
+	_is_air_lunge = false
+	if anim_sprite != null:
+		anim_sprite.position.y = _saved_sprite_y
+	super.trigger_environmental_knockdown(push_velocity)
+
+
+func _is_easy_difficulty() -> bool:
+	var session: Node = get_node_or_null("/root/GameSession")
+	if session != null and "difficulty_id" in session:
+		return str(session.get("difficulty_id")).to_lower() == "facil"
+	return false

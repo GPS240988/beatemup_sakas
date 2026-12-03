@@ -1896,6 +1896,29 @@ func is_qte_locked() -> bool:
 	return _is_qte_locked
 
 
+## Derruba o jogador no chão durante interferências ambientais do vagão (sem aplicar dano)
+func trigger_environmental_knockdown(push_velocity: Vector2) -> void:
+	if _is_qte_locked or combat_state in [CombatState.DEAD, CombatState.SPECIAL]:
+		return
+	if health_component != null and health_component.is_dead:
+		return
+	if melee_attack != null:
+		melee_attack.cancel_attack()
+	_input_buffered = false
+	_is_dashing = false
+	_is_guarding = false
+	_is_jumping = false
+	_jump_v_velocity = 0.0
+	if visual_root != null:
+		visual_root.position.y = 0.0
+	combat_state = CombatState.FALL
+	_state_timer = 0.44
+	velocity = push_velocity
+	if anim_sprite != null and anim_sprite.sprite_frames != null and anim_sprite.sprite_frames.has_animation("fall"):
+		anim_sprite.play("fall")
+	CombatFeedback.spawn_dust(self, global_position)
+
+
 func perform_qte_dodge(attacker_x: float) -> void:
 	set_qte_locked(false)
 	_is_invulnerable = true

@@ -1,14 +1,14 @@
 {
-	"generated_at": "2026-12-01 21:33:50",
+	"generated_at": "2026-12-03 01:15:50",
 	"max_pack_mb": 45.0,
 	"packs": {
 		"audio_bgm": {
 			"file_name": "pack_audio_bgm.pck",
-			"items_count": 12,
-			"md5": "4cf048931ed9c80c50ab83edef15d3d7",
+			"items_count": 16,
+			"md5": "c56968949b38549d63c4a83a52d5c0ee",
 			"path": "packs/pack_audio_bgm.pck",
-			"size_bytes": 16445732,
-			"size_mb": 15.68
+			"size_bytes": 25169740,
+			"size_mb": 24.0
 		},
 		"stage1": {
 			"file_name": "pack_stage1.pck",
@@ -25,6 +25,14 @@
 			"path": "packs/pack_stage2.pck",
 			"size_bytes": 23409060,
 			"size_mb": 22.32
+		},
+		"stage3": {
+			"file_name": "pack_stage3.pck",
+			"items_count": 325,
+			"md5": "a0e94516f289cba017901c717499f03a",
+			"path": "packs/pack_stage3.pck",
+			"size_bytes": 17968444,
+			"size_mb": 17.14
 		},
 		"story_cinematics": {
 			"file_name": "pack_story_cinematics.pck",

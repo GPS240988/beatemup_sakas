@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/map_9.gd" id="1_map9_script"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/maps/fase3/Fase3-1.webp" id="2_map9_bg"]
@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/items/pickup_metro_umbrella.tscn" id="13_umbrella_pickup"]
 [ext_resource type="PackedScene" path="res://scenes/items/pickup_metro_fire_extinguisher.tscn" id="14_extinguisher_pickup"]
 [ext_resource type="PackedScene" path="res://scenes/props/metro_trash_bin.tscn" id="15_trash_bin"]
+[ext_resource type="PackedScene" path="res://scenes/ui/siga_indicator.tscn" id="16_siga_indicator"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal_boundary"]
 size = Vector2(2048, 36)
@@ -30,7 +31,7 @@ section_number = 1
 map_name = "Estágio 03 - A Entrada"
 map_index = 9
 map_group = "fase3"
-next_map_scene_path = ""
+next_map_scene_path = "res://scenes/levels/map_10.tscn"
 victory_scene_path = "res://scenes/ui/map_menu.tscn"
 camera_min_x = 640.0
 camera_max_x = 1408.0
@@ -166,5 +167,7 @@ position = Vector2(1940, 590)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitArea"]
 shape = SubResource("RectangleShape2D_exit")
 
+
+[node name="SigaIndicator" parent="." instance=ExtResource("16_siga_indicator")]
 
 [node name="PrototypeHud" parent="." instance=ExtResource("6_hud_scene")]

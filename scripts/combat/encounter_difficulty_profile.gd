@@ -99,6 +99,51 @@ static func create_for_map(map_index: int) -> Resource:
 			p.allow_aggressors = true
 			p.allow_tanks = true
 			p.reinforcement_delay = 2.0
+		9:
+			# MAPA 9: Estação Vila Prudente — A Entrada
+			p.profile_id = "map_9_metro_entry"
+			p.max_attack_tokens = 2
+			p.max_simultaneous_active_enemy_attacks = 1
+			p.token_timeout_seconds = 4.0
+			p.aggression_factor = 0.95
+			p.attack_frequency_multiplier = 0.95
+			p.telegraph_duration_multiplier = 1.05
+			p.health_multiplier = 0.95
+			p.damage_multiplier = 0.90
+			p.allow_flankers = true
+			p.allow_aggressors = true
+			p.allow_tanks = false
+			p.reinforcement_delay = 3.0
+		10:
+			# MAPA 10: A Plataforma (GirlPower rápidas com onda de reforço)
+			p.profile_id = "map_10_platform"
+			p.max_attack_tokens = 2
+			p.max_simultaneous_active_enemy_attacks = 1
+			p.token_timeout_seconds = 4.2
+			p.aggression_factor = 0.88
+			p.attack_frequency_multiplier = 0.85
+			p.telegraph_duration_multiplier = 1.15
+			p.health_multiplier = 0.90
+			p.damage_multiplier = 0.82
+			p.allow_flankers = true
+			p.allow_aggressors = true
+			p.allow_tanks = true
+			p.reinforcement_delay = 3.2
+		11:
+			# MAPA 11: Interior do Metrô (GirlPower2 ágeis com golpes variados + respawn)
+			p.profile_id = "map_11_wagon"
+			p.max_attack_tokens = 2
+			p.max_simultaneous_active_enemy_attacks = 1
+			p.token_timeout_seconds = 4.2
+			p.aggression_factor = 0.85
+			p.attack_frequency_multiplier = 0.82
+			p.telegraph_duration_multiplier = 1.18
+			p.health_multiplier = 0.88
+			p.damage_multiplier = 0.80
+			p.allow_flankers = true
+			p.allow_aggressors = true
+			p.allow_tanks = true
+			p.reinforcement_delay = 3.2
 		_:
 			p.profile_id = "generic_profile"
 

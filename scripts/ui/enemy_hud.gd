@@ -179,6 +179,11 @@ func is_current_target_alive() -> bool:
 func target_enemy(enemy_node: Node, from_player_hit: bool = false) -> void:
 	if enemy_node == null or not is_instance_valid(enemy_node):
 		return
+	if enemy_node.get("hide_enemy_hud") == true:
+		if _current_target == enemy_node:
+			unbind_target()
+			fade_out()
+		return
 	
 	if _current_target == enemy_node:
 		return
@@ -308,6 +313,8 @@ func _select_next_living_target() -> void:
 	
 	for enemy in living_enemies:
 		if enemy == null or not is_instance_valid(enemy):
+			continue
+		if enemy.get("hide_enemy_hud") == true:
 			continue
 		if enemy == _current_target:
 			continue

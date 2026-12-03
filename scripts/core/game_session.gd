@@ -115,8 +115,8 @@ const DIFFICULTIES: Dictionary = {
 	"facil": {
 		"name": "Fácil",
 		"description": "Mais tempo para aprender e reagir",
-		"enemy_health_mult": 0.55,
-		"enemy_damage_mult": 0.40
+		"enemy_health_mult": 0.48,
+		"enemy_damage_mult": 0.35
 	},
 	"normal": {
 		"name": "Normal",
@@ -221,7 +221,7 @@ func complete_stage(stage_num: int) -> void:
 		_save_campaign_progression()
 	elif stage_num == 2:
 		stage_2_completed = true
-		_save_campaign_progression()
+		unlock_stage(3)
 
 
 ## Define estado de uso único para retorno automático do Map 8 (Toalete) para a cena final do Map 7 (HAPPEN)

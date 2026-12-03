@@ -694,6 +694,14 @@ func _on_hurtbox_body_entered(body: Node) -> void:
 
 ## A morte do Bêbado deve concluir a queda e permanecer no chão antes do fade arcade.
 ## O EnemyAI já dispara "death" (mapeado para "knockdown"); aqui apenas aguardamos a sequência.
+func trigger_environmental_knockdown(push_velocity: Vector2) -> void:
+	if bebado_state != BebadoState.CRAWLING:
+		bebado_state = BebadoState.NONE
+		_activate_crawl_contact_damage(false)
+		_set_crawling_hurtbox(false)
+		super.trigger_environmental_knockdown(push_velocity)
+
+
 func _start_death_fade_sequence() -> void:
 	if anim_sprite == null or anim_sprite.sprite_frames == null:
 		super._start_death_fade_sequence()

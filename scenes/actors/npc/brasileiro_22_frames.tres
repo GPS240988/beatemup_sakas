@@ -1,0 +1,51 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/idle_01.png" id="1_idle_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/run_01.png" id="2_run_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/run_02.png" id="3_run_02"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/run_03.png" id="4_run_03"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/run_04.png" id="5_run_04"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/run_05.png" id="6_run_05"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/run_06.png" id="7_run_06"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/crouch_01.png" id="8_crouch_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/leap_01.png" id="9_leap_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/dive_01.png" id="10_dive_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/dive_02.png" id="11_dive_02"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/dive_03.png" id="12_dive_03"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/dive_04.png" id="13_dive_04"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/land_01.png" id="14_land_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/land_02.png" id="15_land_02"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/npc/22_brasileiro/frames/land_03.png" id="16_land_03"]
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("8_crouch_01")}],
+"loop": false,
+"name": &"crouch",
+"speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("10_dive_01")}, {"duration": 1.0, "texture": ExtResource("11_dive_02")}, {"duration": 1.0, "texture": ExtResource("12_dive_03")}, {"duration": 1.0, "texture": ExtResource("13_dive_04")}],
+"loop": true,
+"name": &"dive",
+"speed": 14.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("1_idle_01")}],
+"loop": true,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("14_land_01")}, {"duration": 1.0, "texture": ExtResource("15_land_02")}, {"duration": 1.0, "texture": ExtResource("16_land_03")}],
+"loop": false,
+"name": &"land",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("9_leap_01")}],
+"loop": false,
+"name": &"leap",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("2_run_01")}, {"duration": 1.0, "texture": ExtResource("3_run_02")}, {"duration": 1.0, "texture": ExtResource("4_run_03")}, {"duration": 1.0, "texture": ExtResource("5_run_04")}, {"duration": 1.0, "texture": ExtResource("6_run_05")}, {"duration": 1.0, "texture": ExtResource("7_run_06")}],
+"loop": true,
+"name": &"run",
+"speed": 14.0
+}]

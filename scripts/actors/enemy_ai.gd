@@ -985,6 +985,28 @@ func take_damage(damage_input: Variant) -> bool:
 	return false
 
 
+## Derruba o inimigo no chão durante interferências ambientais do vagão (sem aplicar dano)
+func trigger_environmental_knockdown(push_velocity: Vector2) -> void:
+	if current_state == State.DEAD:
+		return
+	if health_component != null and health_component.is_dead:
+		return
+	_release_combat_resources()
+	if melee_attack != null:
+		melee_attack.cancel_attack()
+	if punch_visual != null:
+		punch_visual.visible = false
+	_reset_visual_modulate()
+	current_state = State.FALL
+	_state_timer = 0.44
+	velocity = push_velocity
+	_play_anim("fall")
+	if visual_root != null and anim_sprite == null:
+		var dir_sign: float = signf(push_velocity.x) if push_velocity.x != 0.0 else -facing_direction
+		visual_root.rotation_degrees = -30.0 * dir_sign
+	CombatFeedback.spawn_dust(self, global_position)
+
+
 ## Exibe o balão de fala padronizado dos inimigos (mesmo estilo dos pregadores do Map 9).
 ## Se duration > 0.0, o balão é removido automaticamente após o tempo especificado.
 func show_speech_bubble(dialogue_text: String, duration: float = 0.0) -> void:

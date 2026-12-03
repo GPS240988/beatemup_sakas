@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/levels/map_9.tscn" id="1_map9_base"]
 [ext_resource type="Script" path="res://scripts/levels/map_11.gd" id="2_map11_script"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/maps/fase3/Fase3-3.webp" id="3_train_interior_bg"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/girl_power_enemy.tscn" id="4_girl_power_enemy"]
 [ext_resource type="PackedScene" path="res://scenes/actors/enemies/girl_power2_enemy.tscn" id="5_girl_power2_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/items/dado_continue_pickup.tscn" id="6_dado_continue"]
 
 [node name="Map11" instance=ExtResource("1_map9_base")]
 script = ExtResource("2_map11_script")
@@ -33,6 +34,9 @@ texture_filter = 1
 
 [node name="Player" parent="World/Actors" index="0"]
 position = Vector2(260, 610)
+
+[node name="DadoContinuePickup" parent="World/Props/StaticProps" instance=ExtResource("6_dado_continue")]
+position = Vector2(1660, 585)
 
 [node name="GirlPower2Enemy_01" parent="World/Actors/Enemies" instance=ExtResource("5_girl_power2_enemy")]
 position = Vector2(1020, 560)

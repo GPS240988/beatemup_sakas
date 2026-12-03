@@ -19,6 +19,7 @@ const BGM_BONUS_1: String = "res://assets/audio/bgm/bonus_1.mp3"
 const BGM_MAP_4_POETA: String = "res://assets/audio/bgm/Poeta Uruguaio - MAP 4.mp3"
 const BGM_BONUS_POETA: String = "res://assets/audio/bgm/Poeta Uruguaio - BONUS1.mp3"
 const BGM_STAGE_2: String = "res://assets/audio/bgm/M_Estágio_2.mp3"
+const BGM_STAGE_3: String = "res://assets/audio/bgm/Metro Combat 1994 - usesuno.com.mp3"
 
 # Spawn seguro da onda de reforços do Mapa 1. A faixa Y 650..715 corresponde
 # ao corredor inferior contínuo da map_1_navpoly.tres.
@@ -156,9 +157,13 @@ func _ready() -> void:
 		if not exit_area.body_entered.is_connected(_on_exit_body_entered):
 			exit_area.body_entered.connect(_on_exit_body_entered)
 
-	# O indicador SIGA → inicia oculto e inativo (com fallback seguro caso não instanciado no mapa)
+	# O indicador SIGA → inicia oculto e inativo (com fallback seguro usando a cena oficial caso não instanciado no mapa)
 	if siga_indicator == null:
-		siga_indicator = SigaIndicatorClass.new()
+		var siga_packed: PackedScene = load("res://scenes/ui/siga_indicator.tscn") as PackedScene
+		if siga_packed != null:
+			siga_indicator = siga_packed.instantiate() as SigaIndicator
+		else:
+			siga_indicator = SigaIndicatorClass.new()
 		siga_indicator.name = "SigaIndicator"
 		siga_indicator.visible = false
 		add_child(siga_indicator)
@@ -263,7 +268,9 @@ var _level_bgm_player: AudioStreamPlayer = null
 func _setup_level_bgm() -> void:
 	var target_bgm: String = ""
 	var fade_in: float = 0.0
-	if map_group == "fase2":
+	if map_group == "fase3" or stage_number == 3 or map_index in [9, 10, 11]:
+		target_bgm = BGM_STAGE_3
+	elif map_group == "fase2":
 		target_bgm = BGM_STAGE_2
 	elif map_index in [1, 2]:
 		target_bgm = BGM_STAGE_1_2

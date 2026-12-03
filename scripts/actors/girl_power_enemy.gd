@@ -7,6 +7,38 @@ extends EnemyAI
 const DEFAULT_HURT_SFX_PATH: String = "res://assets/audio/sfx/ai_pai.mp3"
 @export_file("*.wav", "*.mp3") var hurt_sfx_path: String = DEFAULT_HURT_SFX_PATH
 
+const POLEMIC_COMBAT_LINES: Array[String] = [
+	"Lugar de macho folgado é fora do vagão!",
+	"Aqui o patriarcado não passa da catraca!",
+	"Vai chorar ou vai aprender a respeitar?",
+	"Não precisa explicar nada — ninguém pediu tua opinião!",
+	"Esse bastão resolve o que conversa não resolveu!",
+	"Sai do caminho antes que vire estatística do metrô!",
+	"Achou que ia sentar folgado no banco preferencial?!",
+	"Abaixa esse tom que hoje quem manda aqui somos nós!",
+]
+
+const POLEMIC_HURT_LINES: Array[String] = [
+	"Machista! Isso vai dar um textão enorme!",
+	"Ei! Vai encarar na covardia mesmo?!",
+	"Me acertou?! Você não perde por esperar!",
+	"Ai! Tá achando que intimida alguém com isso?!",
+]
+
+var _speech_cooldown: float = 0.0
+var _last_speech_line: String = ""
+
+
+func _ready() -> void:
+	super._ready()
+	_speech_cooldown = randf_range(0.6, 2.4)
+
+
+func _physics_process(delta: float) -> void:
+	if _speech_cooldown > 0.0:
+		_speech_cooldown = maxf(0.0, _speech_cooldown - delta)
+	super._physics_process(delta)
+
 
 func _apply_archetype_configuration() -> void:
 	super._apply_archetype_configuration()
@@ -102,6 +134,7 @@ func _trigger_attack() -> void:
 
 	# A animação punch contém os cinco quadros do golpe de bastão original.
 	_play_anim("punch")
+	_try_speak_from_pool(POLEMIC_COMBAT_LINES, 0.55, 3.6)
 	melee_attack.execute_attack(facing_direction)
 
 
@@ -113,6 +146,7 @@ func _on_damaged(_amount: float) -> void:
 	if selected_sfx_path.is_empty() or not ResourceLoader.exists(selected_sfx_path):
 		selected_sfx_path = DEFAULT_HURT_SFX_PATH
 	CombatFeedback.play_sound(self, selected_sfx_path, -0.5, 0.04)
+	_try_speak_from_pool(POLEMIC_HURT_LINES, 0.30, 2.5)
 	_release_combat_resources()
 
 	if melee_attack != null:
@@ -129,6 +163,25 @@ func _on_damaged(_amount: float) -> void:
 	if player_target != null:
 		knockback_dir = signf(global_position.x - player_target.global_position.x)
 	velocity = Vector2(knockback_dir * 120.0, 0.0)
+
+
+func _try_speak_from_pool(pool: Array[String], chance: float = 0.5, duration: float = 3.6) -> void:
+	if pool.is_empty() or _speech_cooldown > 0.0 or not is_inside_tree():
+		return
+	if health_component != null and health_component.is_dead:
+		return
+	if randf() > chance:
+		return
+	var candidates: Array[String] = []
+	for line: String in pool:
+		if line != _last_speech_line:
+			candidates.append(line)
+	if candidates.is_empty():
+		candidates = pool
+	var chosen: String = candidates[randi() % candidates.size()]
+	_last_speech_line = chosen
+	_speech_cooldown = randf_range(5.5, 8.5)
+	show_speech_bubble(chosen, duration)
 
 
 func _show_speech_bubble(dialogue_text: String) -> void:

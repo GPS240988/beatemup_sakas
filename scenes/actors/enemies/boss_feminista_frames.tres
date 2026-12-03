@@ -1,0 +1,132 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_idle_00.png" id="1_idle_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_idle_01.png" id="2_idle_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_walk_00.png" id="3_walk_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_walk_01.png" id="4_walk_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_crouch_00.png" id="5_crouch_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_dash_00.png" id="6_dash_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_punch_00.png" id="7_punch_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_guard_00.png" id="8_guard_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_overhead_00.png" id="9_overhead_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_overhead_01.png" id="10_overhead_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_kick_00.png" id="11_kick_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_knee_00.png" id="12_knee_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_sweep_00.png" id="13_sweep_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_tackle_00.png" id="14_tackle_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_hurt_00.png" id="15_hurt_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_ready_00.png" id="16_ready_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_charge_00.png" id="17_charge_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_charge_01.png" id="18_charge_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_charge_02.png" id="19_charge_02"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_charge_03.png" id="20_charge_03"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_rush_00.png" id="21_rush_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_rush_01.png" id="22_rush_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_baton_draw_00.png" id="23_baton_draw_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_baton_raise_00.png" id="24_baton_raise_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_baton_swing_00.png" id="25_baton_swing_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_baton_swing_01.png" id="26_baton_swing_01"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_baton_swing_02.png" id="27_baton_swing_02"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_baton_slam_00.png" id="28_baton_slam_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_baton_thrust_00.png" id="29_baton_thrust_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_blast_00.png" id="30_blast_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_wave_00.png" id="31_wave_00"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/chefes/feminista_boss/frames/boss_wave_01.png" id="32_wave_01"]
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("23_baton_draw_00")}, {"duration": 1.0, "texture": ExtResource("24_baton_raise_00")}, {"duration": 1.0, "texture": ExtResource("25_baton_swing_00")}, {"duration": 1.0, "texture": ExtResource("26_baton_swing_01")}, {"duration": 1.0, "texture": ExtResource("27_baton_swing_02")}, {"duration": 1.0, "texture": ExtResource("28_baton_slam_00")}],
+"loop": false,
+"name": &"baton_slam",
+"speed": 12.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("23_baton_draw_00")}, {"duration": 1.0, "texture": ExtResource("29_baton_thrust_00")}, {"duration": 1.0, "texture": ExtResource("27_baton_swing_02")}],
+"loop": false,
+"name": &"baton_thrust",
+"speed": 11.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("5_crouch_00")}],
+"loop": false,
+"name": &"crouch",
+"speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("17_charge_00")}, {"duration": 1.0, "texture": ExtResource("18_charge_01")}, {"duration": 1.0, "texture": ExtResource("19_charge_02")}, {"duration": 1.0, "texture": ExtResource("20_charge_03")}],
+"loop": true,
+"name": &"dash",
+"speed": 12.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("13_sweep_00")}],
+"loop": false,
+"name": &"death",
+"speed": 6.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("13_sweep_00")}],
+"loop": true,
+"name": &"downed",
+"speed": 5.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("19_charge_02")}, {"duration": 1.0, "texture": ExtResource("30_blast_00")}, {"duration": 1.0, "texture": ExtResource("32_wave_01")}],
+"loop": false,
+"name": &"energy_blast",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("20_charge_03")}, {"duration": 1.0, "texture": ExtResource("31_wave_00")}, {"duration": 1.0, "texture": ExtResource("32_wave_01")}],
+"loop": false,
+"name": &"energy_wave",
+"speed": 11.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("15_hurt_00")}, {"duration": 1.0, "texture": ExtResource("13_sweep_00")}],
+"loop": false,
+"name": &"fall",
+"speed": 8.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("5_crouch_00")}, {"duration": 1.0, "texture": ExtResource("16_ready_00")}, {"duration": 1.0, "texture": ExtResource("1_idle_00")}],
+"loop": false,
+"name": &"getup",
+"speed": 9.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("8_guard_00")}],
+"loop": true,
+"name": &"guard",
+"speed": 6.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("15_hurt_00")}],
+"loop": false,
+"name": &"hurt",
+"speed": 9.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("1_idle_00")}, {"duration": 1.0, "texture": ExtResource("2_idle_01")}],
+"loop": true,
+"name": &"idle",
+"speed": 5.5
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("8_guard_00")}, {"duration": 1.0, "texture": ExtResource("11_kick_00")}, {"duration": 1.0, "texture": ExtResource("16_ready_00")}],
+"loop": false,
+"name": &"kick",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("6_dash_00")}, {"duration": 1.0, "texture": ExtResource("12_knee_00")}, {"duration": 1.0, "texture": ExtResource("16_ready_00")}],
+"loop": false,
+"name": &"knee",
+"speed": 11.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("9_overhead_00")}, {"duration": 1.0, "texture": ExtResource("10_overhead_01")}, {"duration": 1.0, "texture": ExtResource("7_punch_00")}, {"duration": 1.0, "texture": ExtResource("16_ready_00")}],
+"loop": false,
+"name": &"punch",
+"speed": 11.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("5_crouch_00")}, {"duration": 1.0, "texture": ExtResource("13_sweep_00")}, {"duration": 1.0, "texture": ExtResource("5_crouch_00")}],
+"loop": false,
+"name": &"sweep",
+"speed": 10.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("21_rush_00")}, {"duration": 1.0, "texture": ExtResource("22_rush_01")}, {"duration": 1.0, "texture": ExtResource("14_tackle_00")}],
+"loop": false,
+"name": &"tackle",
+"speed": 11.0
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("3_walk_00")}, {"duration": 1.0, "texture": ExtResource("1_idle_00")}, {"duration": 1.0, "texture": ExtResource("4_walk_01")}, {"duration": 1.0, "texture": ExtResource("2_idle_01")}],
+"loop": true,
+"name": &"walk",
+"speed": 8.0
+}]

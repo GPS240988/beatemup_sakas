@@ -23,6 +23,8 @@ const PACK_DEFINITIONS: Dictionary = {
 			"res://assets/audio/bgm/Historia.mp3",
 			"res://assets/audio/bgm/M_1_2 - Estágio 1.mp3",
 			"res://assets/audio/bgm/M_3_4 - Estágio 1.mp3",
+			"res://assets/audio/bgm/M_Estágio_2.mp3",
+			"res://assets/audio/bgm/Metro Combat 1994 - usesuno.com.mp3",
 			"res://assets/audio/bgm/bonus_1.mp3",
 			"res://assets/audio/bgm/Poeta Uruguaio - MAP 4.mp3",
 			"res://assets/audio/bgm/Poeta Uruguaio - BONUS1.mp3"
@@ -72,6 +74,23 @@ const PACK_DEFINITIONS: Dictionary = {
 			"res://assets/sprites/characters/inimigos/pizza_brawler/frames",
 			"res://assets/sprites/characters/npc/pele",
 			"res://assets/sprites/characters/npc/garconete"
+		]
+	},
+	"stage3": {
+		"file_name": "pack_stage3.pck",
+		"description": "Cenários, Props e Sprites do Estágio 3 (Metrô Vila Prudente)",
+		"sources": [],
+		"dirs": [
+			"res://assets/backgrounds/maps/fase3",
+			"res://assets/sprites/characters/npc/22_brasileiro/frames",
+			"res://assets/sprites/characters/npc/garconete",
+			"res://assets/sprites/characters/chefes/alessandro/map10_kick",
+			"res://assets/sprites/props/metro",
+			"res://assets/sprites/effects/metro",
+			"res://assets/sprites/characters/inimigos/girl_power",
+			"res://assets/sprites/characters/inimigos/girl_power2",
+			"res://assets/sprites/characters/chefes/feminista_boss",
+			"res://assets/sprites/characters/inimigos/pregador"
 		]
 	}
 }

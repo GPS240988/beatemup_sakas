@@ -66,8 +66,9 @@ func _run_tests() -> void:
 		_assert_true(signage.get_node_or_null("PublicInfoPanel") != null, "Painel informativo público presente")
 		_assert_true(signage.get_node_or_null("MezzanineDirectionSign") == null, "Sinalização de direção ao mezanino removida")
 
-	_assert_true(map9.get_node_or_null("SigaIndicator") == null, "Indicador SIGA do próximo mapa removido")
-	_assert_true(map9.get("siga_indicator") == null, "Referência ao indicador SIGA desativada no Map 9")
+	_assert_true(map9.get_node_or_null("SigaIndicator") != null, "Indicador SIGA presente na árvore do Map 9")
+	_assert_true(map9.get("siga_indicator") != null, "Indicador SIGA presente no Map 9")
+	_assert_true(str(map9.get("next_map_scene_path")) == "res://scenes/levels/map_10.tscn", "Map 9 aponta next_map_scene_path para map_10.tscn")
 
 	var npcs := map9.get_node_or_null("World/Actors/NPCs")
 	_assert_true(npcs != null and npcs.get_child_count() == 0, "Sem NPCs inseridos no cenário")
@@ -119,8 +120,8 @@ func _run_tests() -> void:
 		_assert_true(portrait != null and portrait.visible, "Retrato do Gabriel aparece na fala inicial")
 		_assert_true(
 			dialogue_label != null and dialogue_label.label_settings != null
-			and dialogue_label.label_settings.font_size == 24,
-			"Fala cinematográfica desktop usa tipografia de 24px prevista na Seção 16"
+			and dialogue_label.label_settings.font_size == 30,
+			"Fala cinematográfica desktop usa tipografia canônica de 30px do StandardDialogueBox"
 		)
 		if dialogue_frame != null and portrait != null and dialogue_label != null:
 			_assert_true(
@@ -154,6 +155,38 @@ func _run_tests() -> void:
 	var exit_area := map9.get_node_or_null("ExitArea") as Area2D
 	_assert_true(exit_area != null and not exit_area.monitoring, "ExitArea inicia desativada até derrotar inimigos")
 
+	# 3b. Limpa todos os inimigos do Map 9 + reforço -> SIGA ativa, ExitArea habilita e transiciona para Map 10
+	var director_cd: CombatDirector = map9.get_node_or_null("CombatDirector") as CombatDirector
+	var siga: Node = map9.get("siga_indicator") as Node
+	if director_cd != null and enemies != null:
+		var init_enemies: Array = director_cd.alive_enemies.duplicate()
+		for i: int in range(init_enemies.size() - 1):
+			var en: CharacterBody2D = init_enemies[i] as CharacterBody2D
+			if en != null and is_instance_valid(en):
+				(en.get_node("HealthComponent") as HealthComponent).take_damage(9999.0)
+		map9.call("_on_reinforcement_timer_timeout")
+		await process_frame
+		for rem: CharacterBody2D in director_cd.alive_enemies.duplicate():
+			if rem != null and is_instance_valid(rem):
+				(rem.get_node("HealthComponent") as HealthComponent).take_damage(9999.0)
+		await process_frame
+		_assert_true(director_cd.is_cleared and exit_area != null and exit_area.monitoring, "Após derrotar todos inimigos do Map 9, ExitArea é habilitada")
+		_assert_true(siga != null and bool(siga.call("is_active")), "Após derrotar todos inimigos do Map 9, indicador SIGA fica ativo")
+
+		# Testa carregamento efetivo do map_10.tscn após Map 9 sem erros
+		var player_node: Node2D = map9.get_node_or_null("World/Actors/Player") as Node2D
+		map9.call("_on_exit_body_entered", player_node)
+		var wait_i: int = 0
+		while current_scene == null and wait_i < 60:
+			await create_timer(0.05, true, false, true).timeout
+			wait_i += 1
+		var map10_loaded: bool = (current_scene != null and is_instance_valid(current_scene) and str(current_scene.scene_file_path).ends_with("map_10.tscn"))
+		_assert_true(map10_loaded, "Saída do Map 9 carrega map_10.tscn com sucesso")
+		paused = false
+		if current_scene != null and is_instance_valid(current_scene):
+			current_scene.queue_free()
+			await process_frame
+
 	# 4. MapMenu: Estágio 03 no continue (debug/local) vs deploy
 	if session != null:
 		session.set_meta("map_entry_context", "continue")
@@ -164,11 +197,11 @@ func _run_tests() -> void:
 	await process_frame
 	await process_frame
 
-	_assert_true(menu.call("is_stage_unlocked", 6) == OS.is_debug_build(), "Estágio 03 liberado no continue local/Godot e bloqueado no deploy")
-	_assert_true(menu.call("is_stage3_map_playable", 0) == OS.is_debug_build(), "Mapa 3-1 jogável no continue local/Godot")
+	_assert_true(bool(menu.call("is_stage_unlocked", 6)), "Estágio 03 liberado no continue (local e deploy)")
+	_assert_true(bool(menu.call("is_stage3_map_playable", 0)), "Mapa 3-1 jogável no continue (local e deploy)")
 	menu.call("_enter_stage_03", 0)
 	await process_frame
-	_assert_true(bool(menu.call("is_stage3_navigation_active")) == OS.is_debug_build(), "Navegação interna do Estágio 03 ativada no continue local")
+	_assert_true(bool(menu.call("is_stage3_navigation_active")), "Navegação interna do Estágio 03 ativada no continue")
 
 	menu.queue_free()
 	map9.queue_free()

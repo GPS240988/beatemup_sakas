@@ -29,7 +29,7 @@ func _ready() -> void:
 	map_index = 9
 	map_group = "fase3"
 	map_name = "Estágio 03 - A Entrada"
-	next_map_scene_path = ""
+	next_map_scene_path = "res://scenes/levels/map_10.tscn"
 	victory_scene_path = "res://scenes/ui/map_menu.tscn"
 
 	reinforcement_waves_enabled = true
@@ -41,7 +41,6 @@ func _ready() -> void:
 	_configure_station_from_texture()
 	_setup_station_signage()
 	super._ready()
-	_suppress_map9_exit_guidance_hud()
 	_orient_initial_preachers_toward_player()
 
 	if hud != null and hud.label_level_name != null:
@@ -61,11 +60,9 @@ func _orient_initial_preachers_toward_player() -> void:
 			preacher.call("_update_facing", player.global_position.x)
 
 
-## Map 9 não exibe indicador de rota; a saída continua funcional após limpar o combate.
 func _suppress_map9_exit_guidance_hud() -> void:
-	if siga_indicator != null:
-		siga_indicator.queue_free()
-		siga_indicator = null
+	# Mantido apenas por compatibilidade: o Map 9 exibe o SIGA ao derrotar todos os inimigos.
+	pass
 
 
 func _check_and_trigger_opening_narrative() -> bool:
@@ -393,11 +390,54 @@ func _create_metro_sign(
 
 
 func _advance_to_next_map() -> void:
+	if siga_indicator != null:
+		siga_indicator.deactivate()
+
 	_clear_pending_reinforcements()
+	_stop_preacher_intro_audio()
+
+	if player != null and is_instance_valid(player):
+		player.set_qte_locked(true)
+		player.velocity = Vector2.ZERO
 
 	var session = _get_game_session()
-	if session != null and session.has_method("clear_player_progression"):
-		session.clear_player_progression()
+	if session != null and player != null:
+		if "current_continues" in session and "current_continues" in player:
+			session.current_continues = player.current_continues
+		var cur_hp: float = player.health_component.current_health if player.health_component != null else 100.0
+		var cur_sp: float = player.current_special if "current_special" in player else 0.0
+		if session.has_method("save_player_progression"):
+			session.save_player_progression(map_group, cur_hp, cur_sp)
 
-	await get_tree().create_timer(1.8).timeout
-	_safe_change_scene("res://scenes/ui/map_menu.tscn")
+	var fade_layer := CanvasLayer.new()
+	fade_layer.name = "Map9ExitFade"
+	fade_layer.layer = 100
+	fade_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(fade_layer)
+
+	var fade_rect := ColorRect.new()
+	fade_rect.color = Color.BLACK
+	fade_rect.modulate.a = 0.0
+	fade_rect.mouse_filter = Control.MOUSE_FILTER_STOP
+	fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fade_layer.add_child(fade_rect)
+
+	var fade_tween: Tween = create_tween()
+	fade_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	fade_tween.tween_property(fade_rect, "modulate:a", 1.0, 0.48)
+	await fade_tween.finished
+	if not is_instance_valid(self):
+		return
+
+	_flush_stage3_intro_inputs()
+	if is_inside_tree() and get_tree() != null:
+		get_tree().paused = false
+	var target_scene: String = next_map_scene_path if not next_map_scene_path.is_empty() else "res://scenes/levels/map_10.tscn"
+	_safe_change_scene(target_scene)
+
+
+func _exit_tree() -> void:
+	_stop_preacher_intro_audio()
+	if is_inside_tree() and get_tree() != null and _opening_flow_pending:
+		get_tree().paused = false
+	super._exit_tree()
